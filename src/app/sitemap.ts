@@ -5,7 +5,7 @@ import { absoluteUrl } from "../lib/seo";
 import { algorithms as platformAlgorithms, checks as platformChecks, dtcs as platformDtcs, symptoms as platformSymptoms, articles as platformArticles, cases as platformCases } from "../platform/seed";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["/", "/codes/", "/symptoms/", "/dashboard/", "/guides/", "/about/", "/privacy/", "/algorithms/", "/checks/", "/knowledge/", "/cases/"];
+  const pages = ["/", "/brands/", "/codes/", "/symptoms/", "/dashboard/", "/guides/", "/about/", "/privacy/", "/algorithms/", "/checks/", "/knowledge/", "/cases/"];
   const collections = [
     { base: "codes", items: codes },
     { base: "symptoms", items: symptoms },
