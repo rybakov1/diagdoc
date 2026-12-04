@@ -95,7 +95,7 @@ export function DiagnosticSearchForm({ initialQuery = "" }: { initialQuery?: str
       <div className="diagnostic-search-controls">
         <div className="work-input-wrap">
           <Search size={20} aria-hidden="true" />
-          <input id="diagnostic-query" name="q" type="search" value={query} onChange={event => setQuery(event.target.value)}
+          <input id="diagnostic-query" className="ym-disable-keys" name="q" type="search" value={query} onChange={event => setQuery(event.target.value)}
             placeholder="Например, P0301 или не заводится" autoComplete="off" maxLength={120} required />
         </div>
         <button className="work-button" type="submit">Найти</button>
@@ -118,14 +118,14 @@ function SearchResults({query}: {query: string}) {
 
   return (
     <section className="search-results-section" aria-labelledby="results-heading">
-      <h2 id="results-heading">Результаты для «{query}»</h2>
+      <h2 id="results-heading">Результаты для «<span className="ym-hide-content">{query}</span>»</h2>
       <p className="result-count" role="status">Найдено: {results.length}</p>
       {results.length ? (
         <>
           <ul className="diagnostic-results">
             {results.slice(0, limit).map(item => {
               const { label, icon: Icon } = resultTypes[item.type];
-              return <li key={item.href}>
+              return <li key={item.href} className={item.href.startsWith("/algorithms/view/") ? "ym-hide-content" : undefined}>
                 <Link href={item.href} prefetch={false}>
                   <span className="result-mark">{item.code ? <code className="code-badge">{item.code}</code> : <Icon size={22} aria-hidden="true" />}</span>
                   <span className="result-copy">

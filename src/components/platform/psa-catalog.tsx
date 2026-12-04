@@ -56,7 +56,7 @@ export function PsaCatalog({ items }: { items: PsaCode[] }) {
       <div className="work-toolbar psa-toolbar">
         <label className="work-input-wrap">
           <Search size={19} aria-hidden="true" />
-          <input type="search" value={query} aria-label="Код или описание" placeholder="Код или описание, например P1351" disabled={!ready}
+          <input className="ym-disable-keys" type="search" value={query} aria-label="Код или описание" placeholder="Код или описание, например P1351" disabled={!ready}
             onChange={event => updateFilters({ query: event.target.value, system, page: 1 })} />
         </label>
         <select className="work-select" aria-label="Система автомобиля" value={system} disabled={!ready}
@@ -67,7 +67,7 @@ export function PsaCatalog({ items }: { items: PsaCode[] }) {
       </div>
       <div className="catalog-filters">
         <p id="psa-results" className="psa-count" role="status">
-          Найдено: {matches.length} из {items.length}{query.trim() && <> · Запрос «{query}»</>}{system && <> · {system}</>}
+          Найдено: {matches.length} из {items.length}{query.trim() && <> · Запрос «<span className="ym-hide-content">{query}</span>»</>}{system && <> · {system}</>}
         </p>
         {hasFilters && <button className="work-button-secondary" type="button" onClick={() => updateFilters({ query: "", system: "", page: 1 })}>Сбросить фильтры</button>}
       </div>

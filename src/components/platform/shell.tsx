@@ -108,7 +108,7 @@ export function PlatformShell({ children }: { children: ReactNode }) {
           </nav>
         </div>
       </header>
-      <main id="main-content" className="app-content">{children}</main>
+      <main id="main-content" className={/^\/(editor|algorithms\/view)(\/|$)/.test(pathname) ? "app-content ym-hide-content" : "app-content"}>{children}</main>
       <footer className="site-footer">
         <div className="site-container">
           <div className="site-footer-grid">
