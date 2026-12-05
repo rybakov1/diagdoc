@@ -36,7 +36,7 @@ export default async function Page({ params }: Props) {
   return (
     <div className="workspace reference-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd(crumbs)) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleJsonLd({ title: guide.title, description: guide.summary, path: guide.path })) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleJsonLd({ title: guide.title, description: guide.summary, path: guide.path, updatedAt: guide.updatedAt })) }} />
       <nav className="work-breadcrumbs" aria-label="Хлебные крошки">
         {crumbs.slice(0, -1).map(crumb => <span className="psa-crumb" key={crumb.href}><Link href={crumb.href}>{crumb.label}</Link><span aria-hidden="true">/</span></span>)}
         <span aria-current="page">{guide.title}</span>

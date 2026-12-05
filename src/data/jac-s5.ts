@@ -1,5 +1,6 @@
 export const jacS5Path = "/brands/jac-s5/";
 export const jacS5Summary = "Запуск двигателя, индикаторы панели, блоки предохранителей и расположение VIN.";
+export const jacS5UpdatedAt = "2026-12-05";
 export const jacS5Manuals = "https://jaccar.ru/for-owners/support/operating-manuals/";
 export const jacS5Aliases = "jac s5 s 5 джак джэк с5 с 5 refine рефайн";
 
@@ -7,6 +8,7 @@ type Guide = {
   path: string;
   title: string;
   summary: string;
+  updatedAt: string;
   keywords: string;
   pages: string;
   sections: { title: string; text: string; symbol?: string }[];
@@ -17,6 +19,7 @@ export const jacS5Guides = {
   "no-start": {
     path: `${jacS5Path}no-start/`,
     title: "JAC S5 не заводится",
+    updatedAt: jacS5UpdatedAt,
     summary: "Что проверить на месте, если стартер молчит или крутит, но двигатель не запускается.",
     keywords: "плохо заводится стартер не крутит пуск акб аккумулятор ключ иммобилайзер key out",
     pages: "65, 67, 220",
@@ -43,6 +46,7 @@ export const jacS5Guides = {
   dashboard: {
     path: `${jacS5Path}dashboard/`,
     title: "Индикаторы приборной панели JAC S5",
+    updatedAt: jacS5UpdatedAt,
     summary: "Что означают предупреждения о давлении масла, зарядке, тормозах, двигателе и других системах.",
     keywords: "приборка значки лампочка лампа check engine abs абс esc есп tpms тпмс epc подушки srs перегрев масленка ошибка",
     pages: "60–69",
@@ -90,6 +94,7 @@ export const jacS5Guides = {
   fuses: {
     path: `${jacS5Path}fuses/`,
     title: "Предохранители JAC S5",
+    updatedAt: jacS5UpdatedAt,
     summary: "Где искать блоки в салоне и под капотом, как найти схему и выбрать предохранитель.",
     keywords: "предохранитель реле схема блок под капотом плавкая вставка прикуриватель fuse",
     pages: "235–237",
@@ -111,6 +116,7 @@ export const jacS5Guides = {
   vin: {
     path: `${jacS5Path}vin/`,
     title: "Где находится VIN на JAC S5",
+    updatedAt: jacS5UpdatedAt,
     summary: "Три места для сверки VIN и расположение серийного номера двигателя.",
     keywords: "вин номер кузова шасси номер двигателя маркировка табличка под сиденьем",
     pages: "240",

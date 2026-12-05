@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { AlertTriangle, ArrowRight, ExternalLink } from "lucide-react";
 import { CopyCode } from "@/components/platform/copy-code";
 import { DashboardMark, dashboardSymbolSource } from "@/components/platform/dashboard-mark";
+import { ReferenceDetail } from "@/components/platform/library";
 import { codes, symptoms, indicators, guides, type ContentItem } from "@/data/content";
+import { generalCodeAliases, generalCodePath } from "@/data/general-codes";
 import { dtcs as platformDtcs } from "@/platform/seed";
 import { pageMetadata, breadcrumbJsonLd, articleJsonLd, jsonLd } from "@/lib/seo";
 
@@ -17,11 +19,24 @@ const collections: Record<string, {label: string; items: ContentItem[]}> = {
 type Props = { params: Promise<{section: string; slug: string}> };
 
 export function generateStaticParams() {
-  return Object.entries(collections).flatMap(([section, collection]) => collection.items.filter(item => item.status !== "draft").map(item => ({ section, slug: item.slug })));
+  return [
+    ...Object.entries(collections).flatMap(([section, collection]) => collection.items.filter(item => item.status !== "draft").map(item => ({ section, slug: item.slug }))),
+    ...generalCodeAliases.map(item => ({ section: "codes", slug: item.id })),
+  ];
+}
+
+function findCodeAlias(section: string, slug: string) {
+  return section === "codes" ? generalCodeAliases.find(item => item.id === slug) : undefined;
 }
 
 export async function generateMetadata({ params }: Props) {
   const { section, slug } = await params;
+  const alias = findCodeAlias(section, slug);
+  if (alias) return pageMetadata({
+    title: `${alias.code} — ${alias.title}`,
+    description: alias.summary,
+    path: generalCodePath(alias.id),
+  });
   const item = collections[section]?.items.find(entry => entry.slug === slug && entry.status !== "draft");
   if (!item) return {};
   return pageMetadata({
@@ -32,6 +47,8 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function Article({ params }: Props) {
   const { section, slug } = await params;
+  const alias = findCodeAlias(section, slug);
+  if (alias) return <ReferenceDetail id={`dtc:${alias.id}`} />;
   const group = collections[section];
   const item = group?.items.find(entry => entry.slug === slug && entry.status !== "draft");
   if (!item) notFound();

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Activity, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, CircleAlert, ClipboardList, Copy, FileText, Gauge, GitBranch, ListChecks, Plus, Search, ShieldAlert, Wrench } from "lucide-react";
 import { Background, Controls, ReactFlow } from "@xyflow/react";
 import { psaCatalogPath, psaCodes } from "@/data/psa-codes";
-import { generalCodes } from "@/data/general-codes";
+import { generalCodePath, generalCodes } from "@/data/general-codes";
 import { jacS5Guides, jacS5Path, jacS5Summary } from "@/data/jac-s5";
 import { normalizeText, parseDiagnosticQuery, symptomKeywords } from "@/lib/diagnostic-query";
 import { algorithms as seedAlgorithms, checks, dtcs, symptoms, articles, cases, vehicles } from "@/platform/seed";
@@ -19,7 +19,6 @@ import type { Algorithm, AlgorithmGraph, AlgorithmNode } from "@/platform/models
 const url=(path:string,id:string)=>`${path}?id=${encodeURIComponent(id)}`;
 const algUrl=(id:string)=>seedAlgorithms.some(item=>item.id===id)?`/algorithms/${encodeURIComponent(id)}/`:url('/algorithms/view/',id);
 const checkUrl=(id:string)=>`/checks/${encodeURIComponent(id)}/`;
-const dtcUrl=(id:string)=>`/references/dtc/${encodeURIComponent(id)}/`;
 const symptomUrl=(id:string)=>`/references/symptom/${encodeURIComponent(id)}/`;
 const caseUrl=(id:string)=>`/cases/${encodeURIComponent(id)}/`;
 const articleUrl=(id:string)=>`/knowledge/${encodeURIComponent(id)}/`;
@@ -121,7 +120,7 @@ export function Overview() {
         </div>
         <div className="home-pair">
           {featuredCodes.map(item => (
-            <Link className="home-code" key={item.id} href={dtcUrl(item.id)}>
+            <Link className="home-code" key={item.id} href={generalCodePath(item.id)}>
               <b>{item.code}</b><span>{item.title}</span>
             </Link>
           ))}
@@ -269,7 +268,7 @@ export function AlgorithmDetail({ id }: { id: string }) {
           {hasRelated && <section className="work-block work-panel">
             <h2>Связанные материалы</h2>
             <div className="related-links">
-              {linkedDtc.map(code => <Link key={code.id} href={dtcUrl(code.id)}><code>{code.code}</code></Link>)}
+              {linkedDtc.map(code => <Link key={code.id} href={generalCodePath(code.id)}><code>{code.code}</code></Link>)}
               {linkedChecks.map(check => <Link key={check.id} href={checkUrl(check.id)}>{check.title}</Link>)}
               {linkedCases.map(example => <Link key={example.id} href={caseUrl(example.id)}>{example.title}</Link>)}
             </div>
@@ -431,7 +430,7 @@ export function ReferenceDetail({ id: param }: { id: string }) {
           {!!relatedCodes.length && <section className="work-block work-panel">
             <h2>Связанные коды</h2>
             <p>Эти коды могут относиться к симптому. Сопоставьте их с тем, что показал ваш сканер.</p>
-            <div className="related-links">{relatedCodes.map(code => <Link key={code.id} href={dtcUrl(code.id)}>
+            <div className="related-links">{relatedCodes.map(code => <Link key={code.id} href={generalCodePath(code.id)}>
               <span><code>{code.code}</code> · {code.title}</span><ArrowRight size={16} aria-hidden="true" />
             </Link>)}</div>
           </section>}
@@ -461,6 +460,6 @@ export function ArticlePage(){const id=useSearchParams().get('id')||'';return <A
 export function ArticleDetail({id}:{id:string}){const {algorithms}=useWorkspace();const a=articles.find(x=>x.id===id);if(!a)return <div className="workspace"><Empty>Статья не найдена.</Empty></div>;return <div className="workspace"><Trail label={a.title} href="/knowledge/" parent="База знаний"/><PageHead eyebrow="БАЗА ЗНАНИЙ" title={a.title} description={a.summary}/><DemoNotice/><div className="work-split"><div className="work-block work-panel">{a.body.map(p=><p key={p}>{p}</p>)}<div className="work-inline-list">{a.tags.map(t=><span key={t}>{t}</span>)}</div></div><aside className="work-block work-panel"><h2>Связанные материалы</h2><div className="related-links">{a.checkIds.map(x=>{const c=checks.find(v=>v.id===x);return c?<Link key={x} href={checkUrl(x)}>{c.title}<ArrowRight size={14}/></Link>:null})}{a.algorithmIds.map(x=>{const v=algorithms.find(z=>z.id===x&&z.status==='published');return v?<Link key={x} href={algUrl(x)}>{v.title}<ArrowRight size={14}/></Link>:null})}</div></aside></div></div>}
 export function CasesPage(){return <div className="workspace"><PageHead title="Практические случаи"/><DemoNotice>Вымышленные примеры.</DemoNotice><div className="work-grid">{cases.map(c=>{const v=vehicles.find(x=>x.id===c.vehicleId);return <Link href={caseUrl(c.id)} key={c.id} className="work-card"><div className="work-card-header"><span className="work-icon"><ClipboardList size={19}/></span></div><h3>{c.title}</h3><p>{c.story[0]}</p><div className="work-card-footer"><span>{v?`${v.make} ${v.model}`:'Автомобиль не указан'}</span><ArrowUpRight size={16}/></div></Link>})}</div></div>}
 export function CasePage(){const id=useSearchParams().get('id')||'';return <CaseDetail id={id}/>;}
-export function CaseDetail({id}:{id:string}){const {algorithms}=useWorkspace();const c=cases.find(x=>x.id===id);if(!c)return <div className="workspace"><Empty>Кейс не найден.</Empty></div>;const v=vehicles.find(x=>x.id===c.vehicleId);return <div className="workspace"><Trail label={c.title} href="/cases/" parent="Практические случаи"/><PageHead title={c.title}/><DemoNotice>Вымышленный пример.</DemoNotice><div className="work-split"><div><div className="work-block work-panel"><h2>Исходные данные</h2><p><b>Автомобиль:</b> {v?`${v.make} ${v.model}; ${v.generation}; ${v.engine}; ${v.transmission}`:'Не добавлен'}</p><p><b>VIN:</b> не добавлен</p><div className="work-inline-list">{c.symptomIds.map(x=>{const s=symptoms.find(v=>v.id===x);return s?<Link key={x} href={symptomUrl(x)}>{s.title}</Link>:null})}{c.dtcIds.map(x=><Link href={dtcUrl(x)} key={x}>{x.toUpperCase()}</Link>)}</div></div><div className="work-block work-panel"><h2>Что проверяли</h2>{c.story.map(p=><p key={p}>{p}</p>)}<hr className="work-divider"/><h2>Чем закончился пример</h2><p>{c.outcome}</p></div></div><aside className="work-block work-panel"><h2>Материалы по теме</h2><div className="related-links">{c.checkIds.map(x=>{const v=checks.find(z=>z.id===x);return v?<Link key={x} href={checkUrl(x)}>{v.title}<ArrowRight size={14}/></Link>:null})}{c.algorithmIds.map(x=>{const v=algorithms.find(z=>z.id===x&&z.status==='published');return v?<Link key={x} href={algUrl(x)}>{v.title}<ArrowRight size={14}/></Link>:null})}</div></aside></div></div>}
+export function CaseDetail({id}:{id:string}){const {algorithms}=useWorkspace();const c=cases.find(x=>x.id===id);if(!c)return <div className="workspace"><Empty>Кейс не найден.</Empty></div>;const v=vehicles.find(x=>x.id===c.vehicleId);return <div className="workspace"><Trail label={c.title} href="/cases/" parent="Практические случаи"/><PageHead title={c.title}/><DemoNotice>Вымышленный пример.</DemoNotice><div className="work-split"><div><div className="work-block work-panel"><h2>Исходные данные</h2><p><b>Автомобиль:</b> {v?`${v.make} ${v.model}; ${v.generation}; ${v.engine}; ${v.transmission}`:'Не добавлен'}</p><p><b>VIN:</b> не добавлен</p><div className="work-inline-list">{c.symptomIds.map(x=>{const s=symptoms.find(v=>v.id===x);return s?<Link key={x} href={symptomUrl(x)}>{s.title}</Link>:null})}{c.dtcIds.map(x=><Link href={generalCodePath(x)} key={x}>{x.toUpperCase()}</Link>)}</div></div><div className="work-block work-panel"><h2>Что проверяли</h2>{c.story.map(p=><p key={p}>{p}</p>)}<hr className="work-divider"/><h2>Чем закончился пример</h2><p>{c.outcome}</p></div></div><aside className="work-block work-panel"><h2>Материалы по теме</h2><div className="related-links">{c.checkIds.map(x=>{const v=checks.find(z=>z.id===x);return v?<Link key={x} href={checkUrl(x)}>{v.title}<ArrowRight size={14}/></Link>:null})}{c.algorithmIds.map(x=>{const v=algorithms.find(z=>z.id===x&&z.status==='published');return v?<Link key={x} href={algUrl(x)}>{v.title}<ArrowRight size={14}/></Link>:null})}</div></aside></div></div>}
 export function DiagnosisPage(){return <div className="workspace"><PageHead title="Диагностика"/><div className="work-block work-panel" style={{maxWidth:650}}><h2>Диагностические сессии пока недоступны</h2><p>В справочнике доступны учебные маршруты. Запись измерений и результатов пока не поддерживается.</p><Link className="work-button" href="/algorithms/">Открыть алгоритмы <ArrowRight size={15} aria-hidden="true"/></Link></div></div>}
 export function SettingsPage(){const {ready,user,signIn,signOut,storageError}=useWorkspace();const [message,setMessage]=useState('');function setRole(role:'user'|'admin'){const r=signIn(role);setMessage(r.ok?'Демо-режим включён в этом браузере.':r.errors.join(' '))}return <div className="workspace"><PageHead title="Настройки"/><DemoNotice>Это не аккаунт. Данные остаются в этом браузере.</DemoNotice>{storageError&&<div className="work-inline-alert" role="alert">{storageError}</div>}<div className="work-split"><div><section className="work-block work-panel"><h2>Демо-профиль</h2><p>{ready&&user?`Сейчас: ${user.name}. Роль: ${user.role==='admin'?'администратор':'пользователь'}.`:'Войдите, чтобы сохранять черновики в этом браузере.'}</p><div className="work-controls"><button className="work-button" disabled={!ready} onClick={()=>setRole('user')}>Войти как диагност</button><button className="work-button-secondary" disabled={!ready} onClick={()=>setRole('admin')}>Войти как администратор</button>{user&&<button className="work-button-secondary" onClick={()=>{const r=signOut();setMessage(r.ok?'Вы вышли. Локальные данные сохранены.':r.errors.join(' '))}}>Выйти</button>}</div>{message&&<p role="status">{message}</p>}</section><section className="work-block work-panel"><h2>Оформление</h2><p>Светлая тема.</p><span className="work-chip green">Светлая тема</span></section></div><aside className="work-block work-panel"><span className="work-icon"><ShieldAlert size={19}/></span><h2 style={{marginTop:16}}>О демо-режиме</h2><p>Роль не ограничивает доступ. Публикация остаётся в этом браузере.</p></aside></div></div>}
