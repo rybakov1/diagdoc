@@ -6,6 +6,7 @@ import { Activity, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, CircleAlert, C
 import { Background, Controls, ReactFlow } from "@xyflow/react";
 import { psaCatalogPath, psaCodes } from "@/data/psa-codes";
 import { generalCodes } from "@/data/general-codes";
+import { jacS5Guides, jacS5Path, jacS5Summary } from "@/data/jac-s5";
 import { normalizeText, parseDiagnosticQuery, symptomKeywords } from "@/lib/diagnostic-query";
 import { algorithms as seedAlgorithms, checks, dtcs, symptoms, articles, cases, vehicles } from "@/platform/seed";
 import { useWorkspace } from "@/platform/store";
@@ -104,6 +105,11 @@ export function Overview() {
         <Link className="home-brand" href={psaCatalogPath}>
           <PsaBrandLogos className="home-brand-mark" />
           <span><strong>Peugeot и Citroën</strong><small>{psaCodes.length} кодов с расшифровкой и первичными проверками</small></span>
+          <ArrowRight size={18} aria-hidden="true" />
+        </Link>
+        <Link className="home-brand" href={jacS5Path}>
+          <span className="work-icon jac-brand-mark" aria-hidden="true">JAC</span>
+          <span><strong>JAC S5</strong><small>{jacS5Summary}</small></span>
           <ArrowRight size={18} aria-hidden="true" />
         </Link>
       </section>
@@ -417,6 +423,9 @@ export function ReferenceDetail({ id: param }: { id: string }) {
               : "Запишите, когда проявляется симптом, и сохраните коды, если они уже считаны."}</p>
             {related[0] && <Link className="work-button" href={`${algUrl(related[0].id)}#reading`}>Открыть порядок проверки</Link>}
             {!related.length && relatedChecks[0] && <Link className="work-button-secondary" href={checkUrl(relatedChecks[0].id)}>Открыть проверку</Link>}
+            {symptom?.id === "no-start" && <div className="related-links">
+              <Link href={jacS5Guides["no-start"].path}>{jacS5Guides["no-start"].title}<ArrowRight size={16} aria-hidden="true" /></Link>
+            </div>}
           </section>
 
           {!!relatedCodes.length && <section className="work-block work-panel">

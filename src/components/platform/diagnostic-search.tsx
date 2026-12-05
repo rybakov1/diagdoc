@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Activity, ArrowRight, BookOpen, ClipboardList, GitBranch, ListChecks, Search, Wrench } from "lucide-react";
 import { guides, indicators } from "@/data/content";
+import { jacS5Aliases, jacS5Articles, jacS5Path, jacS5Summary } from "@/data/jac-s5";
 import { generalCodes } from "@/data/general-codes";
 import { psaCatalogPath, psaCodes } from "@/data/psa-codes";
 import { normalizeText, parseDiagnosticQuery, psaSearchAliases, symptomKeywords } from "@/lib/diagnostic-query";
@@ -46,6 +47,11 @@ const baseResults: Result[] = [
   ...articles.map(item => ({ type: "article" as const, href: `/knowledge/${item.id}/`, title: item.title, summary: item.summary, keywords: item.tags.join(" ") })),
   ...cases.map(item => ({ type: "case" as const, href: `/cases/${item.id}/`, title: item.title, summary: item.story[0], keywords: item.story.join(" ") })),
   ...guides.filter(item => item.status !== "draft").map(item => ({ type: "article" as const, href: `/guides/${item.slug}/`, title: item.title, summary: item.summary })),
+  { type: "article", href: jacS5Path, title: "Справочник JAC S5", summary: jacS5Summary, keywords: jacS5Aliases },
+  ...jacS5Articles.map(guide => ({
+    type: "article" as const, href: guide.path, title: guide.title, summary: guide.summary,
+    keywords: `${jacS5Aliases} ${guide.keywords}`,
+  })),
   ...indicators.filter(item => item.status !== "draft").map(item => ({ type: "indicator" as const, href: `/dashboard/${item.slug}/`, title: item.title, summary: item.summary })),
 ];
 

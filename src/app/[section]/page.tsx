@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { notFound } from "next/navigation";
 import { codes, symptoms, indicators, guides } from "@/data/content";
+import { jacS5Guides } from "@/data/jac-s5";
 import { CodesHub, SymptomsHub } from "@/components/platform/library";
 import { DashboardMark } from "@/components/platform/dashboard-mark";
 import { pageMetadata } from "@/lib/seo";
@@ -39,6 +40,7 @@ export default async function Category({ params }: { params: Promise<{section:st
       <header className="work-page-head">
         <div><h1 className="work-heading">{data.title}</h1>
           <p className="work-subtitle">{dashboard ? "Выберите знакомый значок. Точный вид и значение сверяйте с руководством автомобиля." : data.description}</p></div>
+        {dashboard && <Link className="work-button-secondary" href={jacS5Guides.dashboard.path}>Индикаторы JAC S5</Link>}
       </header>
       <div className="work-grid">
         {items.map(item => (
