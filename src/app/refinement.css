@@ -209,6 +209,8 @@ h1 > .orange { display: none; }
 .psa-entry strong, .psa-entry small, .psa-row-text strong, .psa-row-text span, .psa-row-system { display: block; }
 .psa-entry small, .psa-row-text span, .psa-row-system, .psa-count { color: var(--secondary); font-size: .875rem; }
 .jac-brand-mark { width: 42px; font-size: .8rem; font-weight: 650; }
+.make-code-logo { flex: none; width: 48px; height: 36px; object-fit: contain; }
+.make-code-badges { display: flex; flex-wrap: wrap; gap: 5px; }
 .home-brand + .home-brand { margin-top: 8px; }
 .psa-row-text strong, .psa-entry strong { font-weight: 600; color: var(--fg); }
 .psa-chevron { margin-left: auto; flex: none; color: var(--accent); }

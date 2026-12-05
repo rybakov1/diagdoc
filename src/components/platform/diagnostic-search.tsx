@@ -14,7 +14,7 @@ import { useWorkspace } from "@/platform/store";
 
 const resultTypes = {
   code: { label: "Общий код", icon: Activity },
-  brand: { label: "Peugeot и Citroën", icon: Activity },
+  brand: { label: "Код по марке", icon: Activity },
   symptom: { label: "Симптом", icon: ListChecks },
   algorithm: { label: "Алгоритм", icon: GitBranch },
   check: { label: "Проверка", icon: Wrench },
@@ -31,13 +31,19 @@ type Result = {
   code?: string;
   system?: string;
   keywords?: string;
+  relatedCodes?: string[];
+  makeName?: string;
+  makeAliases?: readonly string[];
 };
+
+export type MakeCodeSearchResult = Result & { type: "brand"; makeAliases: readonly string[] };
 
 const baseResults: Result[] = [
   ...generalCodes.map(item => ({ ...item, type: "code" as const })),
   ...psaCodes.map(item => ({
     type: "brand" as const, code: item.code, href: `${psaCatalogPath}${item.code.toLowerCase()}/`,
-    title: item.subject, summary: item.detail, system: item.system, keywords: psaSearchAliases.join(" "),
+    title: item.subject, summary: item.detail, system: item.system,
+    makeName: "Peugeot и Citroën", makeAliases: psaSearchAliases,
   })),
   ...symptoms.map(item => ({
     type: "symptom" as const, href: `/references/symptom/${item.id}/`, title: item.title,
@@ -55,21 +61,29 @@ const baseResults: Result[] = [
   ...indicators.filter(item => item.status !== "draft").map(item => ({ type: "indicator" as const, href: `/dashboard/${item.slug}/`, title: item.title, summary: item.summary })),
 ];
 
-const brandWords = new Set(psaSearchAliases.map(normalizeText));
+const codeSearchWords = new Set(["код", "коды", "ошибка", "ошибки", "ошибок", "dtc", "obd", "obd-ii"]);
 
-function matchResults(query: string, results: Result[]) {
+export function matchResults(query: string, results: Result[]) {
   const { codes, text } = parseDiagnosticQuery(query);
-  const words = text.split(" ");
-  const brandRequested = words.some(word => brandWords.has(word));
-  const terms = codes.length && brandRequested ? words.filter(word => !brandWords.has(word)) : words;
+  const words = text.match(/[\p{L}\p{N}-]+/gu) ?? [];
+  if (!words.length) return [];
+  const brandWords = new Set(results.flatMap(item => item.makeAliases?.map(normalizeText) ?? []));
+  const requestedMakes = words.filter(word => brandWords.has(word));
+  const terms = codes.length ? words.filter(word => !brandWords.has(word) && !codeSearchWords.has(word)) : words;
 
   return results.flatMap(item => {
     const title = normalizeText(item.title);
-    const haystack = normalizeText([item.code, item.title, item.summary, item.system, item.keywords, resultTypes[item.type].label].join(" "));
+    const aliases = item.makeAliases?.map(normalizeText) ?? [];
+    const matchesMake = requestedMakes.some(make => aliases.includes(make));
+    if (codes.length && requestedMakes.length && item.type === "brand" && !matchesMake) return [];
+    const haystack = normalizeText([
+      item.code, item.title, item.summary, item.system, item.keywords, item.makeName, resultTypes[item.type].label,
+      ...aliases, ...(item.relatedCodes ?? []),
+    ].join(" "));
     if (!terms.every(term => haystack.includes(term))) return [];
-    const exactCode = item.code && codes.includes(item.code.toLowerCase());
+    const exactCode = [item.code, ...(item.relatedCodes ?? [])].some(code => code && codes.includes(code.toLowerCase()));
     const rank = exactCode
-      ? item.type === "brand" ? (brandRequested ? 500 : 390) : 400
+      ? item.type === "brand" ? (matchesMake ? 500 : 390) : 400
       : title === text ? 300
       : title.includes(text) ? 250
       : item.type === "symptom" ? 220
@@ -110,7 +124,7 @@ export function DiagnosticSearchForm({ initialQuery = "" }: { initialQuery?: str
   );
 }
 
-function SearchResults({query}: {query: string}) {
+function SearchResults({ query, makeResults }: { query: string; makeResults: MakeCodeSearchResult[] }) {
   const { algorithms } = useWorkspace();
   const [limit, setLimit] = useState(20);
   if (!query.trim()) return <SearchExamples />;
@@ -120,7 +134,8 @@ function SearchResults({query}: {query: string}) {
     href: seedAlgorithms.some(seed => seed.id === item.id) ? `/algorithms/${item.id}/` : `/algorithms/view/?${new URLSearchParams({id: item.id})}`,
     keywords: [...item.dtcIds, ...item.symptomIds.map(symptomKeywords)].join(" "),
   }));
-  const results = matchResults(query, [...baseResults, ...algorithmResults]);
+  const results = matchResults(query, [...baseResults, ...makeResults, ...algorithmResults]);
+  const { codes: queryCodes } = parseDiagnosticQuery(query);
 
   return (
     <section className="search-results-section" aria-labelledby="results-heading">
@@ -131,11 +146,12 @@ function SearchResults({query}: {query: string}) {
           <ul className="diagnostic-results">
             {results.slice(0, limit).map(item => {
               const { label, icon: Icon } = resultTypes[item.type];
+              const badge = item.relatedCodes?.find(code => queryCodes.includes(code.toLowerCase())) ?? item.code;
               return <li key={item.href} className={item.href.startsWith("/algorithms/view/") ? "ym-hide-content" : undefined}>
                 <Link href={item.href} prefetch={false}>
-                  <span className="result-mark">{item.code ? <code className="code-badge">{item.code}</code> : <Icon size={22} aria-hidden="true" />}</span>
+                  <span className="result-mark">{badge ? <code className="code-badge">{badge}</code> : <Icon size={22} aria-hidden="true" />}</span>
                   <span className="result-copy">
-                    <small>{label}{item.system && <> · {item.system}</>}</small>
+                    <small>{item.makeName ?? label}{item.system && <> · {item.system}</>}</small>
                     <strong>{item.title}</strong>
                     <span>{item.summary}</span>
                   </span>
@@ -159,20 +175,20 @@ function SearchResults({query}: {query: string}) {
   );
 }
 
-function SearchPageContent() {
+function SearchPageContent({ makeResults }: { makeResults: MakeCodeSearchResult[] }) {
   const query = useSearchParams().get("q") ?? "";
   return <>
     <DiagnosticSearchForm key={`form-${query}`} initialQuery={query} />
-    <SearchResults key={`results-${query}`} query={query} />
+    <SearchResults key={`results-${query}`} query={query} makeResults={makeResults} />
   </>;
 }
 
-export function DiagnosticSearchPage() {
+export function DiagnosticSearchPage({ makeResults }: { makeResults: MakeCodeSearchResult[] }) {
   return (
     <div className="workspace search-page">
       <h1 className="work-heading">Поиск по справочнику</h1>
       <Suspense fallback={<DiagnosticSearchForm />}>
-        <SearchPageContent />
+        <SearchPageContent makeResults={makeResults} />
       </Suspense>
     </div>
   );

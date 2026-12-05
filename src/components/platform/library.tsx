@@ -341,7 +341,7 @@ export function CodesHub() {
 
   return (
     <div className="workspace">
-      <PageHead title="Коды ошибок" description="Общие расшифровки кодов OBD-II." />
+      <PageHead title="Коды ошибок" description="Общие расшифровки кодов OBD-II." action={<Link className="work-button-secondary" href="/brands/">Коды по маркам</Link>} />
       <PsaEntry note="Марочные расшифровки и первичные проверки" />
       <div className="work-toolbar">
         <SearchInput value={query} onChange={setQuery} placeholder="Поиск по коду или описанию" />
