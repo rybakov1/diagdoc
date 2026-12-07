@@ -6,7 +6,7 @@ const path = "/codes/sources/";
 const title = "Заводские таблицы кодов ошибок";
 const description = "Найдите страницу документа Ford или GM по коду OBD-II и проверьте, как производитель описывает условия регистрации ошибки.";
 
-export const metadata = pageMetadata({ path, title, description });
+export const metadata = pageMetadata({ path, title, description, noindex: true });
 
 export default function Page() {
   const crumbs = [{ label: "Главная", href: "/" }, { label: "Коды ошибок", href: "/codes/" }, { label: title, href: path }];

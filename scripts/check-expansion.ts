@@ -26,6 +26,8 @@ async function main() {
   assert.equal(pages.length, publicPaths.size, "Duplicate canonical paths");
   assert(!publicPaths.has("/diagnosis/") && !publicPaths.has("/references/dtc/p0171/"));
   assert(publicPaths.has("/references/dtc/p0101/") && !publicPaths.has("/codes/p0101/"), "P0101 moved from its established canonical URL");
+  assert(publicPaths.has("/references/dtc/p0301/") && !publicPaths.has("/codes/p0301/"), "P0301 moved from its established canonical URL");
+  assert(publicPaths.has("/symptoms/hard-start/") && !publicPaths.has("/references/symptom/hard-start/"));
   const publishedBodies = new Set<string>();
   const collections = [
     ["codes", editorialCodes], ["guides", editorialGuides], ["symptoms", editorialSymptoms],

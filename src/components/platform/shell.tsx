@@ -4,7 +4,6 @@ import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Activity, ChevronDown, Menu, Search, X } from "lucide-react";
-import { useWorkspace } from "@/platform/store";
 
 const mainLinks = [
   { href: "/codes/", label: "Коды ошибок" },
@@ -30,9 +29,6 @@ const footerLinks = [
   ] },
   { title: "Материалы", links: materialLinks },
   { title: "DiagDoc", links: [
-    { href: "/editor/", label: "Редактор алгоритмов" },
-    { href: "/settings/", label: "Настройки демо" },
-    { href: "/diagnosis/", label: "Диагностика" },
     { href: "/about/", label: "О проекте" },
     { href: "/privacy/", label: "Конфиденциальность" },
   ] },
@@ -49,12 +45,10 @@ function Brand() {
 
 export function PlatformShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { user, ready } = useWorkspace();
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const materials = useRef<HTMLDetailsElement>(null);
   const menuOpen = menuPath === pathname;
-  const profileName = ready && user ? user.name : "Войти в демо";
 
   function isActive(href: string) {
     if (href === "/codes/") return pathname.startsWith("/codes/") || pathname.startsWith("/references/dtc/");
@@ -105,12 +99,10 @@ export function PlatformShell({ children }: { children: ReactNode }) {
                   aria-current={pathname === href ? "page" : isActive(href) ? "true" : undefined}>{label}</Link>)}
               </div>
             </details>
-            <Link className="site-mobile-link" href="/editor/" onClick={closeMenus} aria-current={isActive("/editor/") ? "page" : undefined}>Редактор алгоритмов</Link>
-            <Link className="site-mobile-link" href="/settings/" onClick={closeMenus} aria-current={isActive("/settings/") ? "page" : undefined}>{profileName}</Link>
           </nav>
         </div>
       </header>
-      <main id="main-content" className={/^\/(editor|algorithms\/view)(\/|$)/.test(pathname) ? "app-content ym-hide-content" : "app-content"}>{children}</main>
+      <main id="main-content" className={/^\/(editor|settings|algorithms\/view)(\/|$)/.test(pathname) ? "app-content ym-hide-content" : "app-content"}>{children}</main>
       <footer className="site-footer">
         <div className="site-container">
           <div className="site-footer-grid">
@@ -126,7 +118,6 @@ export function PlatformShell({ children }: { children: ReactNode }) {
           </div>
           <div className="site-footer-bottom">
             <span>© {new Date().getFullYear()} DiagDoc</span>
-            <span>Черновики редактора хранятся в браузере.</span>
           </div>
         </div>
       </footer>

@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Info } from "lucide-react";
+import { Breadcrumbs } from "@/components/platform/breadcrumbs";
 import { PsaBrandLogos } from "@/components/platform/psa-brand-logos";
 import { PsaCatalog } from "@/components/platform/psa-catalog";
 import { psaCatalogPath, psaCodes, psaVehicleDocs } from "@/data/psa-codes";
@@ -7,14 +7,14 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Коды ошибок Peugeot и Citroën",
-  description: "257 кодов Peugeot и Citroën.",
+  description: `Справочник кодов Peugeot и Citroën. ${psaCodes.length} расшифровок, поиск по системе и первые проверки с учётом блока управления и VIN.`,
   path: psaCatalogPath,
 });
 
 export default function Page() {
   return (
     <div className="workspace psa-page">
-      <nav className="work-breadcrumbs" aria-label="Хлебные крошки"><Link href="/">Главная</Link><span aria-hidden="true">/</span><Link href="/codes/">Коды ошибок</Link><span aria-hidden="true">/</span><span aria-current="page">Peugeot и Citroën</span></nav>
+      <Breadcrumbs label="Peugeot и Citroën" path={psaCatalogPath} parent={{ label: "Коды ошибок", href: "/codes/" }} />
       <header className="psa-hero">
         <div>
           <h1 className="work-heading">Коды Peugeot и Citroën</h1>

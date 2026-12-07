@@ -30,7 +30,6 @@
 .site-nav .active, .site-nav a[aria-current], .site-header-search[aria-current] { background: var(--accent-soft); color: var(--accent); }
 .site-header-actions { grid-area: actions; display: flex; align-items: center; gap: 4px; }
 .site-menu-toggle { display: none; border: 0; background: transparent; color: var(--fg); }
-.site-nav .site-mobile-link { display: none; }
 .site-materials { position: relative; }
 .site-materials summary { cursor: pointer; list-style: none; }
 .site-materials summary::-webkit-details-marker { display: none; }
@@ -135,6 +134,9 @@
 .home-resource-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .brands-page { max-width: 760px; }
 .brands-page .work-subtitle a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.reference-layout #causes ul { list-style: disc; }
+.reference-layout #diagnostic-steps ol { list-style: decimal; padding-inline-start: 1.4rem; }
+.reference-layout #diagnostic-steps .work-button-secondary { margin-top: 12px; }
 
 .search-page { max-width: 860px; }
 .search-page > h1 { margin-bottom: 20px; }
@@ -164,7 +166,7 @@
   .site-header-inner { grid-template: "brand actions" "nav nav" / minmax(0, 1fr) auto; gap: 0 8px; min-height: 60px; padding-block: 6px; }
   .site-nav { display: none; }
   .site-nav.is-open { display: flex; flex-direction: column; align-items: stretch; padding-block: 6px 8px; border-top: 1px solid var(--line); }
-  .site-nav .site-mobile-link, .site-menu-toggle { display: inline-flex; }
+  .site-menu-toggle { display: inline-flex; }
   .site-materials summary { width: 100%; }
   .site-materials-list { position: static; box-shadow: none; margin: 3px 0 4px 8px; }
   .home-intro { grid-template-columns: minmax(0, 1fr); }

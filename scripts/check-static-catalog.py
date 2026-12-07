@@ -16,16 +16,23 @@ class Page(HTMLParser):
         super().__init__()
         self.title = ""
         self.heading = ""
+        self.headings = []
         self.canonicals = []
         self.meta = {}
         self.hrefs = set()
+        self.structured = []
+        self.json_text = None
         self.text_target = None
         self.feed(path.read_text(encoding="utf-8"))
 
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
-        if tag in {"title", "h1"}:
+        if tag in {"title", "h1", "h2"}:
             self.text_target = tag
+            if tag == "h2":
+                self.headings.append("")
+        if tag == "script" and attrs.get("type") == "application/ld+json":
+            self.json_text = ""
         if tag == "a" and attrs.get("href"):
             self.hrefs.add(attrs["href"])
         if tag == "link" and attrs.get("rel") == "canonical":
@@ -34,6 +41,9 @@ class Page(HTMLParser):
             self.meta[attrs["name"]] = attrs.get("content", "")
 
     def handle_endtag(self, tag):
+        if tag == "script" and self.json_text is not None:
+            self.structured.append(json.loads(self.json_text))
+            self.json_text = None
         if tag == self.text_target:
             self.text_target = None
 
@@ -42,6 +52,10 @@ class Page(HTMLParser):
             self.title += data
         if self.text_target == "h1":
             self.heading += data
+        if self.text_target == "h2":
+            self.headings[-1] += data
+        if self.json_text is not None:
+            self.json_text += data
 
 
 def sitemap(root):
@@ -72,22 +86,37 @@ def main():
     checked_targets = set()
     checked_links = 0
     outgoing_links = {}
+    excluded = {"/privacy/", "/codes/sources/", "/references/symptom/hard-start/"}
     if len(urls) != len(published):
         errors.append("Duplicate sitemap URLs")
-    if missing := sorted(before - published):
+    if missing := sorted(url for url in before - published if urlsplit(url).path not in excluded):
         errors.append(f"{len(missing)} baseline URLs removed: {missing}")
+    if leaked := sorted(url for url in published if urlsplit(url).path in excluded):
+        errors.append(f"Excluded URLs in sitemap: {leaked}")
     robots = (root / "robots.txt").read_text(encoding="utf-8")
     if f"Sitemap: {sitemap_url}" not in robots or "Disallow: /\n" in robots:
         errors.append("robots.txt does not advertise an open sitemap")
+    if "Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid /" not in robots or "Disallow: /*?*" in robots:
+        errors.append("Tracking parameters should use Clean-param and remain crawlable for canonical detection")
     for url in urls:
         path = route_file(root, url)
         if not path.is_file() or path.suffix != ".html":
             errors.append(f"Missing HTML for {url}")
             continue
         page = Page(path)
+        url_path = urlsplit(url).path
         if (page.canonicals != [url] or "noindex" in page.meta.get("robots", "").lower()
                 or not all(value.strip() for value in (page.title, page.heading, page.meta.get("description", "")))):
             errors.append(f"Incomplete or inconsistent SEO metadata for {url}")
+        if url_path != "/":
+            breadcrumbs = [item for item in page.structured if item.get("@type") == "BreadcrumbList"]
+            if len(breadcrumbs) != 1 or breadcrumbs[0]["itemListElement"][-1]["item"] != url:
+                errors.append(f"Missing or inconsistent breadcrumbs for {url}")
+        if url_path.startswith(("/algorithms/", "/checks/")) and url_path.count("/") > 2:
+            if not any(item.get("@type") == "TechArticle" for item in page.structured):
+                errors.append(f"Missing TechArticle for {url}")
+        if {"/settings/", "/editor/"} & page.hrefs:
+            errors.append(f"Editor or settings link on indexable public page {url}")
         titles[page.title] += 1
         outgoing_links[urlsplit(url).path] = set()
         for href in page.hrefs:
@@ -113,15 +142,24 @@ def main():
                 errors.append(f"{row['href']} is missing from {group_path}")
     if any((root / forbidden).exists() for forbidden in ("research.sqlite3", ".dtc-research", "obdex.json")):
         errors.append("Private research data copied to static export")
-    for name in ("/diagnosis/", "/references/dtc/p0171/"):
+    for name in ("/diagnosis/", "/references/dtc/p0171/", "/codes/p0301/"):
         if urljoin(urls[0], name) in published:
             errors.append(f"Noncanonical or noindex URL in sitemap: {name}")
-    diagnosis = Page(route_file(root, "/diagnosis/"))
-    if "noindex" not in diagnosis.meta.get("robots", "").lower():
-        errors.append("Diagnosis workspace should have noindex")
-    alias = Page(route_file(root, "/references/dtc/p0171/"))
-    if alias.canonicals != [urljoin(urls[0], "/codes/p0171/")]:
-        errors.append("P0171 alias should retain the existing canonical target")
+    for path in ("/diagnosis/", "/editor/", "/settings/", "/privacy/", "/codes/sources/", "/search/"):
+        page = Page(route_file(root, path))
+        if "noindex" not in page.meta.get("robots", "").lower():
+            errors.append(f"{path} should have noindex")
+    for path, target in (
+        ("/references/dtc/p0171/", "/codes/p0171/"),
+        ("/codes/p0301/", "/references/dtc/p0301/"),
+        ("/references/symptom/hard-start/", "/symptoms/hard-start/"),
+    ):
+        page = Page(route_file(root, path))
+        if page.canonicals != [urljoin(urls[0], target)]:
+            errors.append(f"Wrong canonical for {path}")
+    p0301 = Page(route_file(root, "/references/dtc/p0301/"))
+    if not {"Основные причины неисправности", "Можно ли продолжать движение", "Пошаговая диагностика"} <= set(p0301.headings):
+        errors.append("The P0301 article is missing diagnostic sections")
 
     before_sections = Counter(urlsplit(url).path.split("/")[1] or "home" for url in before)
     current_sections = Counter(urlsplit(url).path.split("/")[1] or "home" for url in published)

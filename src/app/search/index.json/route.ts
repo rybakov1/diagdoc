@@ -6,6 +6,7 @@ import { diagnosticMakes, makeCodePath, makeCodes } from "@/data/make-codes";
 import { psaCatalogPath, psaCodes } from "@/data/psa-codes";
 import { vehicleGuides, vehiclePath } from "@/data/vehicle-guides";
 import { psaSearchAliases, symptomKeywords } from "@/lib/diagnostic-query";
+import { referenceSymptomPath } from "@/lib/code-links";
 import { articles, cases, checks, symptoms } from "@/platform/seed";
 import type { SearchResult } from "@/components/platform/diagnostic-search";
 
@@ -34,8 +35,8 @@ export function GET() {
         makeName: name, makeAliases: [name, ...aliases],
       };
     }),
-    ...symptoms.map(item => ({
-      type: "symptom" as const, href: `/references/symptom/${item.id}/`, title: item.title,
+    ...symptoms.filter(item => referenceSymptomPath(item.id).startsWith("/references/")).map(item => ({
+      type: "symptom" as const, href: referenceSymptomPath(item.id), title: item.title,
       summary: item.summary, system: item.system, keywords: symptomKeywords(item.id),
     })),
     ...vehicleGuides.map(vehicle => ({
@@ -46,7 +47,7 @@ export function GET() {
     ...articles.map(item => ({ type: "article" as const, href: `/knowledge/${item.id}/`, title: item.title, summary: item.summary, keywords: item.tags.join(" ") })),
     ...cases.map(item => ({ type: "case" as const, href: `/cases/${item.id}/`, title: item.title, summary: item.story[0], keywords: item.story.join(" ") })),
     ...content.flatMap(({ base, items, type }) => items.filter(item => item.status !== "draft").map(item => (
-      { type, href: `/${base}/${item.slug}/`, title: item.title, summary: item.summary, keywords: [item.titleEn, item.category].filter(Boolean).join(" ") }
+      { type, href: `/${base}/${item.slug}/`, title: item.title, summary: item.summary, keywords: [item.titleEn, item.category, type === "symptom" && symptomKeywords(item.slug)].filter(Boolean).join(" ") }
     ))),
     { type: "article", href: jacS5Path, title: "Справочник JAC S5", summary: jacS5Summary, keywords: jacS5Aliases },
     ...jacS5Articles.map(guide => ({

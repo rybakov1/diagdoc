@@ -7,21 +7,28 @@ export function absoluteUrl(path = "/"): string {
   return new URL(path, siteUrl).toString();
 }
 
-export function pageMetadata({ title, description, path, noindex = false }: {
+export function pageMetadata({ title, description, path, noindex = false, nofollow = false, absoluteTitle = false }: {
   title: string;
   description: string;
   path: string;
   noindex?: boolean;
+  nofollow?: boolean;
+  absoluteTitle?: boolean;
 }): Metadata {
   const url = absoluteUrl(path);
   return {
-    title,
+    title: absoluteTitle ? { absolute: title } : title,
     description,
     alternates: { canonical: url },
-    robots: noindex ? { index: false, follow: true } : { index: true, follow: true },
+    robots: { index: !noindex, follow: !nofollow },
     openGraph: { title, description, url, siteName: "DiagDoc", locale: "ru_RU", type: "website" },
     twitter: { card: "summary", title, description },
   };
+}
+
+export function dtcDescription(code: string, title: string, summary: string) {
+  const prefix = title.toUpperCase().includes(code) ? title : `Ошибка ${code} — ${title}`;
+  return `${prefix.replace(/[.?!]+$/, "")}. ${summary}`;
 }
 
 export function breadcrumbJsonLd(items: { label: string; href: string }[]) {
@@ -37,15 +44,16 @@ export function breadcrumbJsonLd(items: { label: string; href: string }[]) {
   };
 }
 
-export function articleJsonLd({ title, description, path, updatedAt }: {
+export function articleJsonLd({ title, description, path, updatedAt, type = "Article" }: {
   title: string;
   description: string;
   path: string;
   updatedAt?: string;
+  type?: "Article" | "TechArticle";
 }) {
   return {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": type,
     headline: title,
     description,
     mainEntityOfPage: absoluteUrl(path),

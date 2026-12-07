@@ -4,6 +4,7 @@ import { jacS5Path, jacS5Summary } from "@/data/jac-s5";
 import { diagnosticMakes, makeCodesFor, makeCodesPath, type DiagnosticMake } from "@/data/make-codes";
 import { psaCodes } from "@/data/psa-codes";
 import { PsaEntry } from "@/components/platform/psa-entry";
+import { Breadcrumbs } from "@/components/platform/breadcrumbs";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -15,6 +16,7 @@ export const metadata = pageMetadata({
 export default function Page() {
   return (
     <div className="workspace brands-page">
+      <Breadcrumbs label="Каталог марок" path="/brands/" />
       <header className="work-page-head">
         <h1 className="work-heading">Каталог марок<span className="orange">.</span></h1>
       </header>

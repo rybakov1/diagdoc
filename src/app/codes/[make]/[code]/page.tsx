@@ -5,7 +5,7 @@ import { CopyCode } from "@/components/platform/copy-code";
 import { generalCodes } from "@/data/general-codes";
 import { diagnosticMakes, makeCodePath, makeCodes, makeCodesFor, makeCodesPath } from "@/data/make-codes";
 import { vehicleGuides, vehiclePath } from "@/data/vehicle-guides";
-import { articleJsonLd, breadcrumbJsonLd, jsonLd, pageMetadata } from "@/lib/seo";
+import { articleJsonLd, breadcrumbJsonLd, dtcDescription, jsonLd, pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ make: string; code: string }> };
 
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props) {
   const { name } = diagnosticMakes[item.make];
   return pageMetadata({
     title: `${item.code} ${name} — ${item.title}`,
-    description: item.summary,
+    description: dtcDescription(item.code, `${name} — ${item.title}`, item.summary),
     path: makeCodePath(item),
   });
 }

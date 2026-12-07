@@ -99,7 +99,7 @@ export function DtcSourceDirectory() {
         setQuery(term.trim());
       }}>
         <label className="work-input-wrap"><span className="sr-only">Код ошибки</span>
-          <input type="search" placeholder="Например, P0420 или U01" value={term} onChange={event => setTerm(event.target.value)} maxLength={24} required />
+          <input className="ym-disable-keys" type="search" placeholder="Например, P0420 или U01" value={term} onChange={event => setTerm(event.target.value)} maxLength={24} required />
         </label>
         <select className="work-select" value={make} onChange={event => setMake(event.target.value)} aria-label="Производитель документа">
           <option value="">Все документы</option><option>Ford</option><option>GM</option>

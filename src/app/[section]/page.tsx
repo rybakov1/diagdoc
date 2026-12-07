@@ -10,10 +10,10 @@ import { DashboardMark } from "@/components/platform/dashboard-mark";
 import { breadcrumbJsonLd, jsonLd, pageMetadata } from "@/lib/seo";
 
 const sections = {
-  codes: { title: "Коды OBD-II", description: "Коды OBD-II.", items: codes },
-  symptoms: { title: "Проблемы", description: "Проблемы автомобиля.", items: symptoms },
-  dashboard: { title: "Индикаторы панели", description: "Сигналы приборной панели.", items: indicators },
-  guides: { title: "Инструкции", description: "Инструкции по диагностике.", items: guides },
+  codes: { title: "Коды ошибок OBD-II", description: "Расшифровки общих и марочных кодов ошибок. Каталоги P, B, C и U, связанные симптомы, параметры сканера и первые проверки.", items: codes },
+  symptoms: { title: "Неисправности автомобиля по симптомам", description: "Диагностика по симптомам. Что проверить, если двигатель не запускается, глохнет, перегревается или автомобиль теряет тягу.", items: symptoms },
+  dashboard: { title: "Индикаторы приборной панели", description: "Что означают индикаторы автомобиля. Давление масла, ABS, перегрев, зарядка и другие предупреждения с первыми действиями.", items: indicators },
+  guides: { title: "Инструкции по автомобильной диагностике", description: "Как считать код, сохранить стоп-кадр, проверить готовность мониторов OBD-II и разобраться в топливных коррекциях.", items: guides },
   components: { title: "Компоненты автомобиля", description: "Назначение и диагностика датчиков, узлов двигателя и систем автомобиля.", items: components },
   pids: { title: "Параметры OBD-II", description: "Справочник PID для чтения текущих данных сканера.", items: pids },
 } as const;

@@ -5,6 +5,7 @@ import { CopyCode } from "@/components/platform/copy-code";
 import { PsaBrandLogos } from "@/components/platform/psa-brand-logos";
 import { psaCatalogPath, psaCodes, psaNextStep, psaServiceBox, psaVehicleDocs } from "@/data/psa-codes";
 import { psaPlans } from "@/data/psa-checks";
+import { generalCodes } from "@/data/general-codes";
 import { breadcrumbJsonLd, jsonLd, pageMetadata } from "@/lib/seo";
 
 export const dynamicParams = false;
@@ -30,6 +31,7 @@ export default async function Page({ params }: Props) {
   const item = psaCodes.find(entry => entry.code.toLowerCase() === id);
   if (!item) notFound();
   const plan = psaPlans[item.family];
+  const general = generalCodes.find(entry => entry.code === item.code);
   const caution = "caution" in plan ? plan.caution : undefined;
   const related = psaCodes.filter(entry => entry.family === item.family && entry.code !== item.code)
     .sort((a, b) => Math.abs(parseInt(a.code.slice(1), 16) - parseInt(id.slice(1), 16)) -
@@ -54,7 +56,7 @@ export default async function Page({ params }: Props) {
           <h1 className="work-heading"><code>{item.code}</code>{" "}{item.subject}</h1>
           <p className="work-subtitle">{item.detail}</p>
           <p className="reference-applicability">Расшифровка из каталога Peugeot и Citroën. Сверьте полный текст ошибки, блок управления и <a href={psaVehicleDocs}>применимость по VIN</a>.</p>
-          {item.code === "P0420" && <Link className="work-text-link" href="/codes/p0420/">Общая расшифровка P0420</Link>}
+          {general && <Link className="work-text-link" href={general.href}>Общая расшифровка {item.code}</Link>}
         </div>
         <CopyCode code={item.code} />
       </header>

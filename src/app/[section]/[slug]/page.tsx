@@ -3,7 +3,8 @@ import { ReferenceDetail } from "@/components/platform/library";
 import { codes, symptoms, indicators, guides, type ContentItem } from "@/data/content";
 import { components, pids } from "@/data/encyclopedia-content";
 import { generalCodeAliases, generalCodePath } from "@/data/general-codes";
-import { pageMetadata } from "@/lib/seo";
+import { dtcRelatedLinks } from "@/data/dtc-page-details";
+import { dtcDescription, pageMetadata } from "@/lib/seo";
 import { ContentArticle } from "@/components/platform/content-article";
 
 const collections: Record<string, {label: string; items: ContentItem[]}> = {
@@ -33,21 +34,22 @@ export async function generateMetadata({ params }: Props) {
   const alias = findCodeAlias(section, slug);
   if (alias) return pageMetadata({
     title: `${alias.code} — ${alias.title}`,
-    description: alias.summary,
+    description: dtcDescription(alias.code, alias.title, alias.summary),
     path: generalCodePath(alias.id),
   });
   const item = collections[section]?.items.find(entry => entry.slug === slug && entry.status !== "draft");
   if (!item) return {};
   return pageMetadata({
     title: section === "codes" ? `Ошибка ${slug.toUpperCase()} — ${item.title}` : item.title,
-    description: item.summary, path: section === "codes" ? generalCodePath(slug) : `/${section}/${slug}/`,
+    description: section === "codes" ? dtcDescription(slug.toUpperCase(), item.title, item.summary) : item.summary,
+    path: section === "codes" ? generalCodePath(slug) : `/${section}/${slug}/`,
   });
 }
 
 export default async function Article({ params }: Props) {
   const { section, slug } = await params;
   const alias = findCodeAlias(section, slug);
-  if (alias) return <ReferenceDetail id={`dtc:${alias.id}`} />;
+  if (alias) return <ReferenceDetail id={`dtc:${alias.id}`} codeLinks={dtcRelatedLinks(alias.code, generalCodePath(alias.id))} />;
   const group = collections[section];
   const item = group?.items.find(entry => entry.slug === slug && entry.status !== "draft");
   if (!item) notFound();
