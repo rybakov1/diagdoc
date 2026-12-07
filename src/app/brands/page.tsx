@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Каталог марок",
-  description: "Коды ошибок по маркам и моделям. Проверки по бюллетеням Ford, Toyota, Hyundai, Chevrolet, Volkswagen, Nissan и Audi.",
+  description: "Коды ошибок по маркам и моделям. Бюллетени автопроизводителей, проверенные сценарии диагностики и ссылки на заводские документы.",
   path: "/brands/",
 });
 

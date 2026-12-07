@@ -1,16 +1,13 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Activity, ArrowRight, BookOpen, ClipboardList, GitBranch, ListChecks, Search, Wrench } from "lucide-react";
-import { guides, indicators } from "@/data/content";
-import { jacS5Aliases, jacS5Articles, jacS5Path, jacS5Summary } from "@/data/jac-s5";
-import { generalCodes } from "@/data/general-codes";
-import { psaCatalogPath, psaCodes } from "@/data/psa-codes";
-import { normalizeText, parseDiagnosticQuery, psaSearchAliases, symptomKeywords } from "@/lib/diagnostic-query";
-import { algorithms as seedAlgorithms, articles, cases, checks, symptoms } from "@/platform/seed";
+import { normalizeText, parseDiagnosticQuery, symptomKeywords } from "@/lib/diagnostic-query";
+import { algorithms as seedAlgorithms } from "@/platform/seed";
 import { useWorkspace } from "@/platform/store";
+import { DtcSourceLookup } from "./dtc-source-lookup";
 
 const resultTypes = {
   code: { label: "Общий код", icon: Activity },
@@ -23,7 +20,7 @@ const resultTypes = {
   indicator: { label: "Индикатор", icon: Activity },
 };
 
-type Result = {
+export type SearchResult = {
   href: string;
   title: string;
   summary: string;
@@ -36,42 +33,36 @@ type Result = {
   makeAliases?: readonly string[];
 };
 
-export type MakeCodeSearchResult = Result & { type: "brand"; makeAliases: readonly string[] };
-
-const baseResults: Result[] = [
-  ...generalCodes.map(item => ({ ...item, type: "code" as const })),
-  ...psaCodes.map(item => ({
-    type: "brand" as const, code: item.code, href: `${psaCatalogPath}${item.code.toLowerCase()}/`,
-    title: item.subject, summary: item.detail, system: item.system,
-    makeName: "Peugeot и Citroën", makeAliases: psaSearchAliases,
-  })),
-  ...symptoms.map(item => ({
-    type: "symptom" as const, href: `/references/symptom/${item.id}/`, title: item.title,
-    summary: item.summary, system: item.system, keywords: symptomKeywords(item.id),
-  })),
-  ...checks.map(item => ({ type: "check" as const, href: `/checks/${item.id}/`, title: item.title, summary: item.goal, system: item.system })),
-  ...articles.map(item => ({ type: "article" as const, href: `/knowledge/${item.id}/`, title: item.title, summary: item.summary, keywords: item.tags.join(" ") })),
-  ...cases.map(item => ({ type: "case" as const, href: `/cases/${item.id}/`, title: item.title, summary: item.story[0], keywords: item.story.join(" ") })),
-  ...guides.filter(item => item.status !== "draft").map(item => ({ type: "article" as const, href: `/guides/${item.slug}/`, title: item.title, summary: item.summary })),
-  { type: "article", href: jacS5Path, title: "Справочник JAC S5", summary: jacS5Summary, keywords: jacS5Aliases },
-  ...jacS5Articles.map(guide => ({
-    type: "article" as const, href: guide.path, title: guide.title, summary: guide.summary,
-    keywords: `${jacS5Aliases} ${guide.keywords}`,
-  })),
-  ...indicators.filter(item => item.status !== "draft").map(item => ({ type: "indicator" as const, href: `/dashboard/${item.slug}/`, title: item.title, summary: item.summary })),
-];
-
 const codeSearchWords = new Set(["код", "коды", "ошибка", "ошибки", "ошибок", "dtc", "obd", "obd-ii"]);
 
-export function matchResults(query: string, results: Result[]) {
+let searchRequest: Promise<SearchResult[]> | undefined;
+function fetchSearchCatalog(): Promise<SearchResult[]> {
+  searchRequest ??= fetch("/search/index.json").then(response => {
+    if (!response.ok) throw new Error(`Search index unavailable: ${response.status}`);
+    return response.json();
+  }).catch(error => {
+    searchRequest = undefined;
+    throw error;
+  });
+  return searchRequest;
+}
+
+export function matchResults(query: string, results: SearchResult[], group = "", make = "") {
   const { codes, text } = parseDiagnosticQuery(query);
   const words = text.match(/[\p{L}\p{N}-]+/gu) ?? [];
   if (!words.length) return [];
   const brandWords = new Set(results.flatMap(item => item.makeAliases?.map(normalizeText) ?? []));
   const requestedMakes = words.filter(word => brandWords.has(word));
-  const terms = codes.length ? words.filter(word => !brandWords.has(word) && !codeSearchWords.has(word)) : words;
+  const meaningful = words.filter(word => !codeSearchWords.has(word));
+  const terms = codes.length ? meaningful.filter(word => !brandWords.has(word)) : meaningful;
+  const codePrefix = /^[pbcu][0-9a-f]{0,3}$/.test(text) ? text : "";
+  if (!terms.length) return [];
 
   return results.flatMap(item => {
+    const itemCodes = [item.code, ...(item.relatedCodes ?? [])].filter((code): code is string => !!code);
+    if (group && !itemCodes.some(code => code.startsWith(group))) return [];
+    if (make && make !== item.makeName) return [];
+    if (codePrefix && !itemCodes.some(code => code.toLowerCase().startsWith(codePrefix))) return [];
     const title = normalizeText(item.title);
     const aliases = item.makeAliases?.map(normalizeText) ?? [];
     const matchesMake = requestedMakes.some(make => aliases.includes(make));
@@ -81,7 +72,7 @@ export function matchResults(query: string, results: Result[]) {
       ...aliases, ...(item.relatedCodes ?? []),
     ].join(" "));
     if (!terms.every(term => haystack.includes(term))) return [];
-    const exactCode = [item.code, ...(item.relatedCodes ?? [])].some(code => code && codes.includes(code.toLowerCase()));
+    const exactCode = itemCodes.some(code => codes.includes(code.toLowerCase()));
     const rank = exactCode
       ? item.type === "brand" ? (matchesMake ? 500 : 390) : 400
       : title === text ? 300
@@ -102,7 +93,7 @@ export function SearchExamples() {
   );
 }
 
-export function DiagnosticSearchForm({ initialQuery = "" }: { initialQuery?: string }) {
+export function DiagnosticSearchForm({ initialQuery = "", suggestions = [] }: { initialQuery?: string; suggestions?: string[] }) {
   const [query, setQuery] = useState(initialQuery);
   const router = useRouter();
 
@@ -115,8 +106,11 @@ export function DiagnosticSearchForm({ initialQuery = "" }: { initialQuery?: str
       <div className="diagnostic-search-controls">
         <div className="work-input-wrap">
           <Search size={20} aria-hidden="true" />
-          <input id="diagnostic-query" className="ym-disable-keys" name="q" type="search" value={query} onChange={event => setQuery(event.target.value)}
+          <input id="diagnostic-query" className="ym-disable-keys" name="q" type="search" value={query} onChange={event => setQuery(event.target.value)} list={suggestions.length ? "diagnostic-suggestions" : undefined}
             placeholder="Например, P0301 или не заводится" autoComplete="off" maxLength={120} required />
+          {suggestions.length > 0 && <datalist id="diagnostic-suggestions">
+            {suggestions.filter(code => code.startsWith(parseDiagnosticQuery(query).text.toUpperCase())).slice(0, 10).map(code => <option value={code} key={code} />)}
+          </datalist>}
         </div>
         <button className="work-button" type="submit">Найти</button>
       </div>
@@ -124,22 +118,34 @@ export function DiagnosticSearchForm({ initialQuery = "" }: { initialQuery?: str
   );
 }
 
-function SearchResults({ query, makeResults }: { query: string; makeResults: MakeCodeSearchResult[] }) {
+function SearchResults({ query, catalog, initialGroup }: { query: string; catalog: SearchResult[]; initialGroup: string }) {
   const { algorithms } = useWorkspace();
   const [limit, setLimit] = useState(20);
+  const [group, setGroup] = useState(initialGroup);
+  const [make, setMake] = useState("");
   if (!query.trim()) return <SearchExamples />;
 
-  const algorithmResults: Result[] = algorithms.filter(item => item.status === "published").map(item => ({
+  const algorithmResults: SearchResult[] = algorithms.filter(item => item.status === "published").map(item => ({
     type: "algorithm", title: item.title, summary: item.summary, system: item.system,
     href: seedAlgorithms.some(seed => seed.id === item.id) ? `/algorithms/${item.id}/` : `/algorithms/view/?${new URLSearchParams({id: item.id})}`,
     keywords: [...item.dtcIds, ...item.symptomIds.map(symptomKeywords)].join(" "),
   }));
-  const results = matchResults(query, [...baseResults, ...makeResults, ...algorithmResults]);
+  const results = matchResults(query, [...catalog, ...algorithmResults], group, make);
   const { codes: queryCodes } = parseDiagnosticQuery(query);
+  const makes = [...new Set(catalog.flatMap(item => item.makeName ? [item.makeName] : []))].sort();
+  const manufacturer = make === "Ford" ? "Ford" : make === "Chevrolet" || make === "Buick" ? "GM" : "";
 
   return (
     <section className="search-results-section" aria-labelledby="results-heading">
       <h2 id="results-heading">Результаты для «<span className="ym-hide-content">{query}</span>»</h2>
+      <div className="work-toolbar dtc-search-filters">
+        <select className="work-select" value={group} aria-label="Группа кодов" onChange={event => { setGroup(event.target.value); setLimit(20); }}>
+          <option value="">Все группы</option>{["P", "B", "C", "U"].map(group => <option key={group}>{group}</option>)}
+        </select>
+        <select className="work-select" value={make} aria-label="Марка автомобиля" onChange={event => { setMake(event.target.value); setLimit(20); }}>
+          <option value="">Все марки</option>{makes.map(make => <option key={make}>{make}</option>)}
+        </select>
+      </div>
       <p className="result-count" role="status">Найдено: {results.length}</p>
       {results.length ? (
         <>
@@ -171,24 +177,45 @@ function SearchResults({ query, makeResults }: { query: string; makeResults: Mak
           </div>
         </div>
       )}
+      {(!make || manufacturer) && <DtcSourceLookup query={query} group={group} make={manufacturer} />}
     </section>
   );
 }
 
-function SearchPageContent({ makeResults }: { makeResults: MakeCodeSearchResult[] }) {
-  const query = useSearchParams().get("q") ?? "";
+function SearchPageContent() {
+  const params = useSearchParams();
+  const query = params.get("q") ?? "";
+  const requestedGroup = params.get("group") ?? "";
+  const initialGroup = /^[PBCU]$/.test(requestedGroup) ? requestedGroup : "";
+  const [catalog, setCatalog] = useState<SearchResult[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [failure, setFailure] = useState(false);
+  useEffect(() => {
+    let active = true;
+    fetchSearchCatalog().then(rows => {
+      if (active) setCatalog(rows);
+    }).catch(() => {
+      if (active) setFailure(true);
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => { active = false; };
+  }, []);
+  const suggestions = [...new Set(catalog.flatMap(item => item.code ? [item.code] : []))].sort();
   return <>
-    <DiagnosticSearchForm key={`form-${query}`} initialQuery={query} />
-    <SearchResults key={`results-${query}`} query={query} makeResults={makeResults} />
+    <DiagnosticSearchForm key={`form-${query}`} initialQuery={query} suggestions={suggestions} />
+    {!query ? <SearchExamples /> : loading ? <p role="status">Загружаем справочник…</p> : failure ? (
+      <p role="status">Справочник временно недоступен. <Link href="/codes/">Открыть каталог кодов</Link></p>
+    ) : <SearchResults key={`results-${query}-${initialGroup}`} query={query} catalog={catalog} initialGroup={initialGroup} />}
   </>;
 }
 
-export function DiagnosticSearchPage({ makeResults }: { makeResults: MakeCodeSearchResult[] }) {
+export function DiagnosticSearchPage() {
   return (
     <div className="workspace search-page">
       <h1 className="work-heading">Поиск по справочнику</h1>
       <Suspense fallback={<DiagnosticSearchForm />}>
-        <SearchPageContent makeResults={makeResults} />
+        <SearchPageContent />
       </Suspense>
     </div>
   );

@@ -1,0 +1,301 @@
+{
+  "schema_version": 1,
+  "generated_on": "2026-12-07",
+  "baseline_commit": "1aa2160",
+  "production_deployed": false,
+  "target_indexable_urls": 1000,
+  "target_indexable_urls_met": false,
+  "research_catalog": {
+    "archive": {
+      "identifiers": 9415,
+      "russian_drafts": 1157,
+      "editorial_examples": 8,
+      "publish_ready": 0
+    },
+    "identities": 19089,
+    "unique_codes": 12412,
+    "duplicate_evidence": 0,
+    "invalid_rows": 0,
+    "evidence_rows": 48332,
+    "merged_rows": 29243,
+    "by_scope": {
+      "generic_candidate": 9533,
+      "oem_candidate": 6770,
+      "oem_unattributed": 2620,
+      "unclassified": 166
+    },
+    "by_status": {
+      "draft": 1093,
+      "imported": 17824,
+      "needs_review": 172
+    },
+    "by_category": {
+      "B": 1599,
+      "C": 1133,
+      "P": 14822,
+      "U": 1535
+    },
+    "oem_by_make": {
+      "ACURA": 94,
+      "AUDI": 128,
+      "BMW": 250,
+      "BUICK": 403,
+      "CADILLAC": 402,
+      "CHEVROLET": 403,
+      "CHRYSLER": 283,
+      "DODGE": 101,
+      "FORD": 413,
+      "GEO": 19,
+      "GM": 402,
+      "GMC": 402,
+      "HONDA": 94,
+      "INFINITI": 94,
+      "JAGUAR": 163,
+      "JEEP": 97,
+      "KIA": 76,
+      "LEXUS": 49,
+      "LINCOLN": 413,
+      "MAZDA": 233,
+      "MERCEDES-BENZ": 32,
+      "MERCURY": 413,
+      "MITSUBISHI": 33,
+      "NISSAN": 59,
+      "OLDSMOBILE": 401,
+      "PLYMOUTH": 113,
+      "PONTIAC": 115,
+      "SATURN": 402,
+      "SUBARU": 93,
+      "SUZUKI": 17,
+      "TOYOTA": 45,
+      "VOLKSWAGEN": 528
+    },
+    "sources": {
+      "obdex": 9533,
+      "seed": 10580,
+      "tekseport": 9414,
+      "wal33d": 18805
+    },
+    "english_variants_to_review": 164,
+    "reserved_or_unused_in_source": 8,
+    "with_russian_draft": 1157,
+    "missing_definition": 0,
+    "archive_sha256": "d76959e60ce9f8585ebdef4b91c3043c616f70cf33844c786a3fcd21ff2ef725",
+    "hashes_sha256": {
+      "obdex-meta.json": "4af17dfa8fe8f9fcb29a1bfe9c405ef034317b27c60289bf4438173e163f6271",
+      "obdex.json": "b160e9ea689a1c0aebb67867c7b8c98c0287897ef929efc071683b6a27364a71",
+      "tekseport-license.txt": "764cd4ef0d065de8c02c0e8fbb63faa399d34a8323ffd3ebedb6382cde7f15af",
+      "tekseport.json": "db878a8a5f1821bfe3bf2eda40fc88bf11bb81548c62f8a1864cc0c171178a4c",
+      "wal33d-license.txt": "5106ad327a989f9f864f55f9111d055530af80c3109e9f26026bc2cd486087f5",
+      "wal33d.sqlite3": "099a4ffd60398112a0540b0bbc93a5929e05e7f4e6d4988ca2a50858af01b743"
+    }
+  },
+  "factory_document_lookup": {
+    "unique_codes": 3193,
+    "by_category": {
+      "P": 2969,
+      "B": 33,
+      "U": 174,
+      "C": 17
+    },
+    "sources": {
+      "ford2014dtc": {
+        "codes": 2612,
+        "pdf_sha256": "38b56df0e234b89eae1854823cfa4e7b5331f2da3be18ef78102b428305f8627",
+        "make": "Ford",
+        "title": "Справочник DTC, 2014",
+        "url": "https://www.performanceparts.ford.com/download/boss302spdfs/2014/2014%20BOSS%20302S%20OBDII%20Codes.pdf"
+      },
+      "gm2018": {
+        "codes": 758,
+        "pdf_sha256": "b47fa812825487103860631542d08cee16c2feef9b72b340c2da5615b9f29e4f",
+        "make": "GM",
+        "title": "Таблицы мониторов, 2018, группа 03A",
+        "url": "https://gsi.ext.gm.com/gmspo/mode6/pdf/2018/18OBDG03A%20Engine%20Diagnostics.pdf"
+      },
+      "gm2019t": {
+        "codes": 324,
+        "pdf_sha256": "18d587e3b593521e83168e87b5b0ad42b4277b5e8ba7b8408545a68fb006a9ec",
+        "make": "GM",
+        "title": "Таблицы мониторов, 2019, группа 03C",
+        "url": "https://gsi.ext.gm.com/gmspo/mode6/pdf/2019/19OBDG03C%20Diagnostics.pdf"
+      },
+      "gm2019b": {
+        "codes": 850,
+        "pdf_sha256": "dc5393af77387f22be391fa6351611b22a8245407d49ce648444d9d1d47bcbc8",
+        "make": "GM",
+        "title": "Таблицы мониторов, 2019, группа 03B",
+        "url": "https://gsi.ext.gm.com/gmspo/mode6/pdf/2019/19OBDG03B%20Diagnostics.pdf"
+      }
+    },
+    "shard_count": 12,
+    "total_public_index_bytes": 103304,
+    "largest_shard_bytes": 44026
+  },
+  "editorial_catalog": {
+    "public_dtc_records_baseline": 285,
+    "public_dtc_records": 329,
+    "public_distinct_dtc_identifiers": 307,
+    "newly_authored_public_dtc_articles": 44,
+    "reviewed_dtc_articles": 45,
+    "previously_indexed_articles_rewritten": 1,
+    "reviewed_editorial_articles": 66,
+    "code_titles_newly_authored_from_source": 45,
+    "editorial_scope": {
+      "general_dtc_reviewed": 38,
+      "general_dtc_new_urls": 37,
+      "make_dtc_new_urls": 7,
+      "makes_with_new_hubs": 5,
+      "model_guides": 8,
+      "new_symptoms": 2,
+      "new_dashboard_indicators": 3,
+      "new_guides": 3,
+      "new_components": 6,
+      "new_pids": 7,
+      "dtc_category_landing_pages": 4,
+      "factory_source_directory": 1,
+      "component_and_pid_hubs": 2
+    },
+    "public_dtc_by_category": {
+      "P": 304,
+      "U": 23,
+      "B": 1,
+      "C": 1
+    },
+    "reviewed_dtc_by_category": {
+      "P": 37,
+      "U": 6,
+      "B": 1,
+      "C": 1
+    },
+    "public_dtc_records_by_scope": {
+      "general": 50,
+      "peugeot_citroen": 257,
+      "make_cases": 22
+    },
+    "public_dtc_cases_by_make": {
+      "chevrolet": 4,
+      "buick": 1,
+      "kia": 1,
+      "mazda": 1,
+      "subaru": 1,
+      "honda": 1,
+      "nissan": 3,
+      "audi": 1,
+      "ford": 3,
+      "hyundai": 2,
+      "toyota": 2,
+      "volkswagen": 2,
+      "peugeot-citroen": 257
+    },
+    "public_information_articles": {
+      "symptoms": 16,
+      "indicators": 8,
+      "procedures": 8,
+      "components": 6,
+      "pids": 7,
+      "algorithms": 4,
+      "checks": 10,
+      "knowledge": 4,
+      "cases": 3,
+      "jac_s5_articles": 4
+    },
+    "reviewed_model_paths": [
+      "/brands/chevrolet/cruze/",
+      "/brands/ford/escape/",
+      "/brands/nissan/sentra-b17/",
+      "/brands/mazda/cx-5/",
+      "/brands/kia/sportage-ql/",
+      "/brands/buick/envision/",
+      "/brands/honda/pilot/",
+      "/brands/subaru/forester/"
+    ],
+    "all_static_code_collection_records": 42
+  },
+  "static_export_validation": {
+    "indexable_urls": 440,
+    "baseline_indexable_urls": 355,
+    "added_urls": 85,
+    "removed_urls": 0,
+    "internal_links_checked": 10882,
+    "unique_link_targets_checked": 446,
+    "search_rows": 404,
+    "search_index_bytes": 159710,
+    "sitemap_by_section_before": {
+      "about": 1,
+      "algorithms": 5,
+      "brands": 6,
+      "cases": 4,
+      "checks": 11,
+      "codes": 286,
+      "dashboard": 6,
+      "guides": 6,
+      "home": 1,
+      "knowledge": 5,
+      "privacy": 1,
+      "references": 18,
+      "symptoms": 5
+    },
+    "sitemap_by_section": {
+      "about": 1,
+      "algorithms": 5,
+      "brands": 14,
+      "cases": 4,
+      "checks": 11,
+      "codes": 340,
+      "components": 7,
+      "dashboard": 9,
+      "guides": 9,
+      "home": 1,
+      "knowledge": 5,
+      "pids": 8,
+      "privacy": 1,
+      "references": 18,
+      "symptoms": 7
+    },
+    "errors": []
+  },
+  "validation": {
+    "typescript_no_emit": "passed",
+    "existing_content_check": "passed",
+    "catalog_check": "passed",
+    "repeat_research_import": "byte_identical",
+    "sqlite_sha256": "0dec435a39d0b37b3a147e36889db0100d7184ee40055d2ec04f90432dcfe183",
+    "browser_smoke": {
+      "viewport_checks": 22,
+      "mobile_width": 375,
+      "desktop_width": 1440,
+      "search_and_brand_filter": true,
+      "source_link_loaded": true,
+      "search_navigation_to_results_ms": 150,
+      "tested_missing_http_status": 404
+    }
+  },
+  "build": {
+    "platform": "Windows",
+    "next": "15.5.29",
+    "one_clean_run_per_snapshot": true,
+    "baseline": {
+      "seconds": 32.7679128,
+      "files": 823,
+      "bytes": 19986228,
+      "js_bytes": 1341880,
+      "peak_sampled_node_working_set_bytes": null,
+      "home_first_load_js_kb": 232,
+      "search_first_load_js_kb": 159,
+      "next_static_generation_count": 380
+    },
+    "expanded": {
+      "seconds": 31.3800955,
+      "peak_sampled_node_working_set_bytes": 2500984832,
+      "files": 1016,
+      "bytes": 25003447.0,
+      "js_bytes": 1324387.0,
+      "home_first_load_js_kb": 226,
+      "search_first_load_js_kb": 138,
+      "next_static_generation_count": 466
+    },
+    "memory_measurement": "Sampled sum of Windows working sets for the Node build process tree",
+    "local_browser_timing_runs_reported": 1,
+    "tested_at_20000_pages": false
+  }
+}

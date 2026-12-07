@@ -13,8 +13,9 @@ export type ContentItem = {
   updatedAt: string;
   verificationStatus?: 'verified' | 'unverified';
   verifiedAt?: string;
+  titleEn?: string;
 };
-export type CodeItem = ContentItem & { code: string; system: string; group: 'P' | 'B' | 'C' | 'U'; severity: string };
+export type CodeItem = ContentItem & { code: string; system: string; group: 'P' | 'B' | 'C' | 'U'; severity?: string };
 
 const epa: Source = { title: 'EPA: вопросы и ответы о бортовой диагностике', url: 'https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100LW9G.TXT' };
 const epaLight: Source = { title: 'EPA: что делать при включении Check Engine', url: 'https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100MHPD.TXT' };

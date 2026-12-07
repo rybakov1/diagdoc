@@ -1,9 +1,16 @@
+import { reviewedMakeCodes } from "./verified-make-codes";
+
 export const diagnosticMakes = {
   audi: { name: "Audi", aliases: ["ауди"], logo: "audi" },
+  buick: { name: "Buick", aliases: ["бьюик", "бюик"], logo: "buick" },
   chevrolet: { name: "Chevrolet", aliases: ["шевроле"], logo: "chevrolet" },
   ford: { name: "Ford", aliases: ["форд"], logo: "ford" },
+  honda: { name: "Honda", aliases: ["хонда"], logo: "honda" },
   hyundai: { name: "Hyundai", aliases: ["хендай", "хендэ", "хёндэ", "хундай", "хюндай"], logo: "hyundai" },
+  kia: { name: "Kia", aliases: ["киа", "кия"], logo: "kia" },
+  mazda: { name: "Mazda", aliases: ["мазда"], logo: "mazda" },
   nissan: { name: "Nissan", aliases: ["ниссан"], logo: "nissan" },
+  subaru: { name: "Subaru", aliases: ["субару"], logo: "subaru" },
   toyota: { name: "Toyota", aliases: ["тойота", "тоёта"], logo: "toyota" },
   volkswagen: { name: "Volkswagen", aliases: ["vw", "фольксваген", "фолькс", "ваг"], logo: "vw" },
 } as const;
@@ -23,6 +30,7 @@ export type MakeCode = {
   checks: string[];
   decision: string;
   sources: { title: string; url: string }[];
+  updatedAt?: string;
 };
 
 export function makeCodesPath(make: DiagnosticMake) {
@@ -38,6 +46,7 @@ export function makeCodesFor(make: string) {
 }
 
 export const makeCodes: MakeCode[] = [
+  ...reviewedMakeCodes,
   {
     make: "audi", code: "P2279", relatedCodes: ["P0507"],
     title: "Негерметичность впуска",

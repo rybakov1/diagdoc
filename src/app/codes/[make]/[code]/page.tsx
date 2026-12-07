@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CopyCode } from "@/components/platform/copy-code";
 import { generalCodes } from "@/data/general-codes";
 import { diagnosticMakes, makeCodePath, makeCodes, makeCodesFor, makeCodesPath } from "@/data/make-codes";
+import { vehicleGuides, vehiclePath } from "@/data/vehicle-guides";
 import { articleJsonLd, breadcrumbJsonLd, jsonLd, pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ make: string; code: string }> };
@@ -36,6 +37,7 @@ export default async function Page({ params }: Props) {
   const title = `${item.code} ${name} — ${item.title}`;
   const path = makeCodePath(item);
   const general = generalCodes.find(entry => entry.code === item.code);
+  const vehicles = vehicleGuides.filter(vehicle => vehicle.make === item.make && vehicle.codeNotes.some(({ code }) => code === item.code));
   const crumbs = [
     { label: "Главная", href: "/" },
     { label: "Каталог марок", href: "/brands/" },
@@ -46,7 +48,7 @@ export default async function Page({ params }: Props) {
   return (
     <div className="workspace reference-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd(crumbs)) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleJsonLd({ title, description: item.summary, path })) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleJsonLd({ title, description: item.summary, path, updatedAt: item.updatedAt })) }} />
       <nav className="work-breadcrumbs" aria-label="Хлебные крошки">
         {crumbs.slice(0, -1).map(crumb => <span className="psa-crumb" key={crumb.href}><Link href={crumb.href}>{crumb.label}</Link><span aria-hidden="true">/</span></span>)}
         <span aria-current="page">{item.code}</span>
@@ -99,6 +101,7 @@ export default async function Page({ params }: Props) {
             <h2>Связанные материалы</h2>
             <div className="related-links">
               <Link href={makeCodesPath(item.make)}>Все коды {name}<ArrowRight size={16} aria-hidden="true" /></Link>
+              {vehicles.map(vehicle => <Link href={vehiclePath(vehicle)} key={vehicle.slug}>Диагностика {name} {vehicle.model}<ArrowRight size={16} aria-hidden="true" /></Link>)}
               {general && <Link href={general.href}>Общая расшифровка {item.code}<ArrowRight size={16} aria-hidden="true" /></Link>}
               <Link href="/guides/read-codes/">Как сохранить коды и стоп-кадр<ArrowRight size={16} aria-hidden="true" /></Link>
             </div>

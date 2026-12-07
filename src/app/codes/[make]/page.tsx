@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { diagnosticMakes, makeCodePath, makeCodesFor, makeCodesPath, type DiagnosticMake } from "@/data/make-codes";
+import { vehicleGuides, vehiclePath } from "@/data/vehicle-guides";
 import { breadcrumbJsonLd, jsonLd, pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ make: DiagnosticMake }> };
@@ -29,6 +30,7 @@ export default async function Page({ params }: Props) {
   const articles = makeCodesFor(make);
   if (articles.length === 0) notFound();
   const brand = diagnosticMakes[make];
+  const vehicles = vehicleGuides.filter(vehicle => vehicle.make === make);
   const crumbs = [
     { label: "Главная", href: "/" },
     { label: "Каталог марок", href: "/brands/" },
@@ -64,6 +66,14 @@ export default async function Page({ params }: Props) {
           </Link>
         ))}
       </div>
+      {vehicles.length > 0 && <section className="work-section">
+        <div className="work-section-head"><h2>Диагностика по моделям</h2></div>
+        <div className="work-grid">{vehicles.map(vehicle => (
+          <Link className="work-card" href={vehiclePath(vehicle)} key={vehicle.slug}>
+            <h3>{brand.name} {vehicle.model}</h3><p>{vehicle.summary}</p>
+          </Link>
+        ))}</div>
+      </section>}
     </div>
   );
 }

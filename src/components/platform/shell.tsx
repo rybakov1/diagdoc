@@ -19,6 +19,8 @@ const materialLinks = [
   { href: "/cases/", label: "Практические случаи" },
   { href: "/guides/", label: "Инструкции" },
   { href: "/brands/", label: "Каталог марок" },
+  { href: "/components/", label: "Компоненты" },
+  { href: "/pids/", label: "Параметры OBD-II" },
 ];
 
 const footerLinks = [

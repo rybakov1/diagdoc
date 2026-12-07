@@ -5,3 +5,7 @@ out
 .env.local
 *.log
 *.tsbuildinfo
+.dtc-bot/
+.venv/
+__pycache__/
+.dtc-research/

@@ -1,6 +1,8 @@
 import { ImageOff } from "lucide-react";
 
 export const dashboardSymbolSource = "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/CG3971en-202306-20240219130658.pdf#page=94";
+const additionalSymbols = "https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol6/pdf/CFR-2025-title49-vol6-sec571-101.pdf#page=8";
+export const dashboardMarkSource = (slug: string) => ["coolant-temperature", "brake-system", "fuel-low"].includes(slug) ? additionalSymbols : dashboardSymbolSource;
 
 // Original vector drawings checked against the Instrument Cluster pages of the Ford owner’s manual.
 const marks = {
@@ -23,6 +25,18 @@ const marks = {
   abs: {
     tone: "amber",
     shape: <><circle cx="24" cy="17" r="13" /><path d="M11 5a17 17 0 0 0 0 24M37 5a17 17 0 0 1 0 24" /><text x="24" y="20.5" textAnchor="middle" fill="currentColor" stroke="none" fontSize="10" fontWeight="700" fontFamily="system-ui, sans-serif">ABS</text></>,
+  },
+  "coolant-temperature": {
+    tone: "red",
+    shape: <><path d="M22 18V5a3 3 0 0 1 6 0v13a5 5 0 1 1-6 0zm3 3V9m5 1h5m-5 5h4" /><path d="M2 28c4-5 9-5 13 0s9 5 13 0 9-5 13 0l5 2" /></>,
+  },
+  "brake-system": {
+    tone: "red",
+    shape: <><circle cx="24" cy="17" r="13" /><path d="M11 5a17 17 0 0 0 0 24M37 5a17 17 0 0 1 0 24M24 10v9m0 4h.01" /></>,
+  },
+  "fuel-low": {
+    tone: "amber",
+    shape: <><path d="M9 29V5h17v24m-20 1h23M12 9h11v9H12zM26 21h5c4 0 2 7 6 7 2 0 3-3 3-5v-8l-5-5m1 1v6h4" /></>,
   },
 };
 

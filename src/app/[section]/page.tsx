@@ -3,15 +3,19 @@ import { ArrowRight, BookOpen } from "lucide-react";
 import { notFound } from "next/navigation";
 import { codes, symptoms, indicators, guides } from "@/data/content";
 import { jacS5Guides } from "@/data/jac-s5";
+import { components, pids } from "@/data/encyclopedia-content";
+import { generalCodes } from "@/data/general-codes";
 import { CodesHub, SymptomsHub } from "@/components/platform/library";
 import { DashboardMark } from "@/components/platform/dashboard-mark";
-import { pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, jsonLd, pageMetadata } from "@/lib/seo";
 
 const sections = {
   codes: { title: "Коды OBD-II", description: "Коды OBD-II.", items: codes },
   symptoms: { title: "Проблемы", description: "Проблемы автомобиля.", items: symptoms },
   dashboard: { title: "Индикаторы панели", description: "Сигналы приборной панели.", items: indicators },
   guides: { title: "Инструкции", description: "Инструкции по диагностике.", items: guides },
+  components: { title: "Компоненты автомобиля", description: "Назначение и диагностика датчиков, узлов двигателя и систем автомобиля.", items: components },
+  pids: { title: "Параметры OBD-II", description: "Справочник PID для чтения текущих данных сканера.", items: pids },
 } as const;
 
 type Section = keyof typeof sections;
@@ -27,15 +31,25 @@ export async function generateMetadata({ params }: { params: Promise<{section:st
 
 export default async function Category({ params }: { params: Promise<{section:string}> }) {
   const { section } = await params;
-  if (section === "codes") return <CodesHub />;
-  if (section === "symptoms") return <SymptomsHub />;
+  if (section === "codes") return <CodesHub generalCodes={generalCodes.slice(0, 100)} total={generalCodes.length} />;
+  if (section === "symptoms") return <>
+    <SymptomsHub />
+    <section className="workspace">
+      <h2>Разбор симптомов</h2>
+      <div className="work-grid">{symptoms.filter(item => item.status !== "draft").map(item => (
+        <Link className="work-card" href={`/symptoms/${item.slug}/`} key={item.slug}><h3>{item.title}</h3><p>{item.summary}</p></Link>
+      ))}</div>
+    </section>
+  </>;
   const data = sections[section as Section];
   if (!data) notFound();
   const items = data.items.filter(item => item.status !== "draft");
   const dashboard = section === "dashboard";
+  const path = `/${section}/`;
 
   return (
     <div className="workspace">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd([{ label: "Главная", href: "/" }, { label: data.title, href: path }])) }} />
       <nav className="work-breadcrumbs" aria-label="Хлебные крошки"><Link href="/">Главная</Link><span aria-hidden="true">/</span><span aria-current="page">{data.title}</span></nav>
       <header className="work-page-head">
         <div><h1 className="work-heading">{data.title}</h1>

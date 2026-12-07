@@ -2,9 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertTriangle, ArrowRight, ExternalLink } from "lucide-react";
 import { CopyCode } from "@/components/platform/copy-code";
-import { DashboardMark, dashboardSymbolSource } from "@/components/platform/dashboard-mark";
+import { DashboardMark, dashboardMarkSource } from "@/components/platform/dashboard-mark";
 import { ReferenceDetail } from "@/components/platform/library";
 import { codes, symptoms, indicators, guides, type ContentItem } from "@/data/content";
+import { components, pids } from "@/data/encyclopedia-content";
 import { generalCodeAliases, generalCodePath } from "@/data/general-codes";
 import { dtcs as platformDtcs } from "@/platform/seed";
 import { pageMetadata, breadcrumbJsonLd, articleJsonLd, jsonLd } from "@/lib/seo";
@@ -14,6 +15,8 @@ const collections: Record<string, {label: string; items: ContentItem[]}> = {
   symptoms: { label: "Симптомы", items: symptoms },
   dashboard: { label: "Индикаторы", items: indicators },
   guides: { label: "Инструкции", items: guides },
+  components: { label: "Компоненты", items: components },
+  pids: { label: "Параметры OBD-II", items: pids },
 };
 
 type Props = { params: Promise<{section: string; slug: string}> };
@@ -40,7 +43,7 @@ export async function generateMetadata({ params }: Props) {
   const item = collections[section]?.items.find(entry => entry.slug === slug && entry.status !== "draft");
   if (!item) return {};
   return pageMetadata({
-    title: section === "codes" ? `Ошибка ${slug.toUpperCase()} — значение и диагностика` : item.title,
+    title: section === "codes" ? `Ошибка ${slug.toUpperCase()} — ${item.title}` : item.title,
     description: item.summary, path: `/${section}/${slug}/`,
   });
 }
@@ -74,6 +77,8 @@ export default async function Article({ params }: Props) {
           <div className="reference-label">{item.category}</div>
           <h1 className="work-heading">{code && <><code>{code}</code>{" "}</>}{item.title}</h1>
           <p className="work-subtitle">{item.summary}</p>
+          {item.titleEn && <p className="reference-applicability" lang="en">{item.titleEn}</p>}
+          {"severity" in item && typeof item.severity === "string" && <p className="reference-applicability">{item.severity}</p>}
         </div>
         {dashboard && <DashboardMark slug={slug} />}
         {code && <CopyCode code={code} />}
@@ -81,7 +86,7 @@ export default async function Article({ params }: Props) {
 
       <div className="work-split reference-layout">
         <article>
-          <p className="demo-notice">Материал ожидает проверки. Сверяйте значения и действия с руководством конкретного автомобиля.</p>
+          {item.status === "needs_review" && <p className="demo-notice">Материал ожидает проверки. Сверяйте значения и действия с руководством конкретного автомобиля.</p>}
           {orderedSections.map(entry => (
             <section className="work-panel work-block" id={entry.anchor} key={entry.anchor}>
               <h2>{entry === start ? "С чего начать" : entry.heading}</h2>
@@ -95,7 +100,7 @@ export default async function Article({ params }: Props) {
             <h2>Источники</h2>
             <div className="related-links">
               {item.sources.map(source => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.title}<ExternalLink size={16} aria-hidden="true" /></a>)}
-              {dashboard && <a href={dashboardSymbolSource}>Образец пиктограммы в руководстве Ford<ExternalLink size={16} aria-hidden="true" /></a>}
+              {dashboard && <a href={dashboardMarkSource(slug)}>Образец пиктограммы<ExternalLink size={16} aria-hidden="true" /></a>}
             </div>
           </section>}
         </article>

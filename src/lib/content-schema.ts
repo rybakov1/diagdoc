@@ -14,6 +14,7 @@ const sourceSchema = z.object({
 export const contentSchema = z.object({
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use a lowercase URL slug"),
   title: nonEmpty,
+  titleEn: nonEmpty.optional(),
   summary: nonEmpty,
   category: nonEmpty,
   status: z.enum(["draft", "needs_review", "published"]),
@@ -23,7 +24,7 @@ export const contentSchema = z.object({
   updatedAt: date,
   verificationStatus: z.enum(["verified", "unverified"]).optional(),
   verifiedAt: date.optional(),
-  code: z.string().regex(/^[PBCU][0-9A-F]{4}$/).optional(),
+  code: z.string().regex(/^[PBCU][0-3][0-9A-F]{3}$/).optional(),
   system: nonEmpty.optional(),
   group: z.enum(["P", "B", "C", "U"]).optional(),
   severity: nonEmpty.optional(),

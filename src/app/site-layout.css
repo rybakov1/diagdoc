@@ -195,3 +195,8 @@
   .diagnostic-search-controls .work-input-wrap > svg { display: none; }
   .site-footer-grid { column-gap: 12px; }
 }
+.dtc-source-form { flex-wrap: wrap; }
+.dtc-source-row { display: grid; grid-template-columns: minmax(64px, auto) minmax(0, 1fr); align-items: start; gap: .75rem; border-top: 1px solid var(--border); padding-block: .5rem; }
+.dtc-source-row > strong { padding-top: .65rem; }
+.dtc-category-links { margin-block: 0 1.25rem; }
+.dtc-search-filters { flex-wrap: wrap; margin-block: .75rem 1rem; }

@@ -5,7 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import { Activity, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, CircleAlert, ClipboardList, Copy, FileText, Gauge, GitBranch, ListChecks, Plus, Search, ShieldAlert, Wrench } from "lucide-react";
 import { Background, Controls, ReactFlow } from "@xyflow/react";
 import { psaCatalogPath, psaCodes } from "@/data/psa-codes";
-import { generalCodePath, generalCodes } from "@/data/general-codes";
+import type { GeneralCodeResult } from "@/data/general-codes";
+import { referenceDtcPath as generalCodePath } from "@/lib/code-links";
+import { diagnosticGroups, groupPath, groups } from "@/lib/catalog-sections";
 import { jacS5Guides, jacS5Path, jacS5Summary } from "@/data/jac-s5";
 import { normalizeText, parseDiagnosticQuery, symptomKeywords } from "@/lib/diagnostic-query";
 import { algorithms as seedAlgorithms, checks, dtcs, symptoms, articles, cases, vehicles } from "@/platform/seed";
@@ -328,13 +330,13 @@ export function CheckDetail({ id }: { id: string }) {
     </div>
   );
 }
-export function CodesHub() {
+export function CodesHub({ generalCodes, total }: { generalCodes: GeneralCodeResult[]; total: number }) {
   const [query, setQuery] = useState("");
   const [system, setSystem] = useState("");
   const systems = [...new Set(generalCodes.map(item => item.system))].sort((a, b) => a.localeCompare(b, "ru"));
-  const terms = parseDiagnosticQuery(query).text.split(" ").filter(Boolean);
+  const terms = parseDiagnosticQuery(query).text.split(" ").filter(word => word && !["код", "ошибка", "dtc"].includes(word));
   const items = generalCodes.filter(item => {
-    const text = normalizeText([item.code, item.title, item.summary].join(" "));
+    const text = normalizeText([item.code, item.title, item.summary, item.titleEn].join(" "));
     return (!system || item.system === system) && terms.every(term => text.includes(term));
   });
 
@@ -342,6 +344,10 @@ export function CodesHub() {
     <div className="workspace">
       <PageHead title="Коды ошибок" description="Общие расшифровки кодов OBD-II." action={<Link className="work-button-secondary" href="/brands/">Коды по маркам</Link>} />
       <PsaEntry note="Марочные расшифровки и первичные проверки" />
+      <nav className="work-inline-list dtc-category-links" aria-label="Группы кодов">
+        {groups.map(group => <Link href={groupPath(group)} key={group}>{diagnosticGroups[group].title} · {diagnosticGroups[group].system}</Link>)}
+        <Link href="/codes/sources/">Заводские таблицы</Link>
+      </nav>
       <div className="work-toolbar">
         <SearchInput value={query} onChange={setQuery} placeholder="Поиск по коду или описанию" />
         <select className="work-select" aria-label="Система" value={system} onChange={event => setSystem(event.target.value)}>
@@ -350,7 +356,7 @@ export function CodesHub() {
         </select>
         {(query || system) && <button className="work-button-secondary" type="button" onClick={() => { setQuery(""); setSystem(""); }}>Сбросить фильтры</button>}
       </div>
-      <p className="result-count" role="status">Найдено: {items.length}</p>
+      <p className="result-count" role="status">{total > generalCodes.length ? `В подборке: ${items.length}` : `Найдено: ${items.length}`}</p>
       {items.length ? <ul className="diagnostic-results">{items.map(item => (
         <li key={item.href}><Link href={item.href}>
           <span className="result-mark"><code className="code-badge">{item.code}</code></span>
@@ -358,6 +364,7 @@ export function CodesHub() {
           <ArrowRight size={17} aria-hidden="true" />
         </Link></li>
       ))}</ul> : <Empty>Коды не найдены. Проверьте написание или сбросьте фильтры.</Empty>}
+      {(query || total > generalCodes.length) && <Link className="work-button-secondary" href={`/search/?${new URLSearchParams({ q: query })}`}>Искать по всем материалам</Link>}
     </div>
   );
 }

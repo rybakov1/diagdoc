@@ -37,9 +37,13 @@ jobs:
       - name: Generate Prisma client
         run: npm run db:generate
       - name: Validate content
-        run: npm run content:check
+        run: |
+          npm run content:check
+          npm run catalog:check
       - name: Build
         run: npm run build
+      - name: Validate static export
+        run: python3 scripts/check-static-catalog.py out
       - name: Setup Pages
         uses: actions/configure-pages@v4
       - name: Upload artifact

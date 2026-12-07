@@ -4,16 +4,21 @@ import { psaCatalogPath, psaCodes } from "../data/psa-codes";
 import { jacS5Articles, jacS5Path, jacS5UpdatedAt } from "../data/jac-s5";
 import { generalCodeAliases, generalCodePath } from "../data/general-codes";
 import { makeCodePath, makeCodes, makeCodesPath } from "../data/make-codes";
+import { components, pids } from "../data/encyclopedia-content";
+import { groupPath, groups } from "../lib/catalog-sections";
+import { vehicleGuides, vehiclePath } from "../data/vehicle-guides";
 import { absoluteUrl } from "../lib/seo";
 import { algorithms as platformAlgorithms, checks as platformChecks, symptoms as platformSymptoms, articles as platformArticles, cases as platformCases } from "../platform/seed";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["/", "/brands/", "/codes/", "/symptoms/", "/dashboard/", "/guides/", "/about/", "/privacy/", "/algorithms/", "/checks/", "/knowledge/", "/cases/"];
+  const pages = ["/", "/brands/", "/codes/", "/codes/sources/", "/symptoms/", "/dashboard/", "/guides/", "/about/", "/privacy/", "/algorithms/", "/checks/", "/knowledge/", "/cases/", "/components/", "/pids/", ...groups.map(groupPath)];
   const collections = [
     { base: "codes", items: codes },
     { base: "symptoms", items: symptoms },
     { base: "dashboard", items: indicators },
     { base: "guides", items: guides },
+    { base: "components", items: components },
+    { base: "pids", items: pids },
   ];
 
   return [
@@ -21,7 +26,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: absoluteUrl(jacS5Path), lastModified: jacS5UpdatedAt },
     ...jacS5Articles.map(guide => ({ url: absoluteUrl(guide.path), lastModified: guide.updatedAt })),
     ...Array.from(new Set(makeCodes.map(item => item.make)), make => ({ url: absoluteUrl(makeCodesPath(make)) })),
-    ...makeCodes.map(item => ({ url: absoluteUrl(makeCodePath(item)) })),
+    ...makeCodes.map(item => ({ url: absoluteUrl(makeCodePath(item)), ...(item.updatedAt ? { lastModified: item.updatedAt } : {}) })),
+    ...vehicleGuides.map(vehicle => ({ url: absoluteUrl(vehiclePath(vehicle)), lastModified: "2026-12-07" })),
     { url: absoluteUrl(psaCatalogPath) },
     ...psaCodes.map(item => ({ url: absoluteUrl(`${psaCatalogPath}${item.code.toLowerCase()}/`) })),
     ...platformAlgorithms.filter(item => item.status === "published").map(item => ({ url: absoluteUrl(`/algorithms/${item.id}/`), lastModified: item.updatedAt })),
