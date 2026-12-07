@@ -390,6 +390,22 @@ export function SymptomsHub() {
   );
 }
 export function ReferencePage(){const id=useSearchParams().get('id')||'';return <ReferenceDetail id={id}/>;}
+
+export function RelatedCodeAlgorithms({ id }: { id: string }) {
+  const { algorithms } = useWorkspace();
+  const dtc = dtcs.find(entry => entry.id === id);
+  if (!dtc) return null;
+  const related = algorithms.filter(algorithm => algorithm.status === "published" &&
+    (dtc.algorithmIds.includes(algorithm.id) || algorithm.dtcIds.includes(id)));
+  if (!related.length) return null;
+  return <section className="work-block work-panel">
+    <h2>Алгоритмы</h2>
+    <div className="related-links">{related.map(algorithm =>
+      <Link key={algorithm.id} href={algUrl(algorithm.id)}>{algorithm.title}<ArrowRight size={16} aria-hidden="true" /></Link>,
+    )}</div>
+  </section>;
+}
+
 export function ReferenceDetail({ id: param }: { id: string }) {
   const [kind, id] = param.split(":");
   const dtc = kind === "dtc" ? dtcs.find(entry => entry.id === id) : undefined;

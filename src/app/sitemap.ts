@@ -38,7 +38,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...platformSymptoms.map(item => ({ url: absoluteUrl(`/references/symptom/${item.id}/`) })),
     ...collections.flatMap(({ base, items }) =>
       items.filter((item) => item.status !== "draft").map((item) => ({
-        url: absoluteUrl(`/${base}/${item.slug}/`),
+        url: absoluteUrl(base === "codes" ? generalCodePath(item.slug) : `/${base}/${item.slug}/`),
         ...(item.updatedAt ? { lastModified: item.updatedAt } : {}),
       })),
     ),

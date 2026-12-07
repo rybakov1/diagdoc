@@ -5,7 +5,11 @@ import { GET as searchIndex } from "../src/app/search/index.json/route";
 import { matchResults, type SearchResult } from "../src/components/platform/diagnostic-search";
 import { lookupSources } from "../src/components/platform/dtc-source-lookup";
 import { codes } from "../src/data/content";
+import { drivetrainMonitorCodes } from "../src/data/dtc-drivetrain-monitors";
+import { engineMonitorCodes } from "../src/data/dtc-engine-monitors";
+import { systemMonitorCodes } from "../src/data/dtc-system-monitors";
 import { components, editorialCodes, editorialGuides, editorialIndicators, editorialSymptoms, pids } from "../src/data/encyclopedia-content";
+import { generalCodePath } from "../src/data/general-codes";
 import { diagnosticMakes, makeCodePath, makeCodes } from "../src/data/make-codes";
 import { vehicleCases, vehicleGuides, vehiclePath } from "../src/data/vehicle-guides";
 import { reviewedMakeCodes } from "../src/data/verified-make-codes";
@@ -21,6 +25,7 @@ async function main() {
   const publicPaths = new Set(pages);
   assert.equal(pages.length, publicPaths.size, "Duplicate canonical paths");
   assert(!publicPaths.has("/diagnosis/") && !publicPaths.has("/references/dtc/p0171/"));
+  assert(publicPaths.has("/references/dtc/p0101/") && !publicPaths.has("/codes/p0101/"), "P0101 moved from its established canonical URL");
   const publishedBodies = new Set<string>();
   const collections = [
     ["codes", editorialCodes], ["guides", editorialGuides], ["symptoms", editorialSymptoms],
@@ -30,7 +35,7 @@ async function main() {
     for (const item of items) {
       const { slug, sections, related } = contentSchema.parse(item);
       assert.equal(item.status, "published");
-      assert(publicPaths.has(`/${section}/${slug}/`));
+      assert(publicPaths.has(section === "codes" ? generalCodePath(slug) : `/${section}/${slug}/`));
       const body = sections.flatMap(entry => entry.paragraphs).join(" ");
       assert(!publishedBodies.has(body), `Duplicated article body for ${slug}`);
       publishedBodies.add(body);
@@ -38,6 +43,7 @@ async function main() {
     }
   }
   assert.equal(new Set(codes.map(({ code }) => code)).size, codes.length);
+  assert.equal(new Set(editorialCodes.map(({ code }) => code)).size, editorialCodes.length, "Duplicate editorial code");
   assert.equal(new Set(makeCodes.map(makeCodePath)).size, makeCodes.length, "Duplicate make/code identity");
   for (const item of reviewedMakeCodes) {
     assert(codePattern.test(item.code));
@@ -75,16 +81,22 @@ async function main() {
   const manifest: {prefixes: string[]; sources: Record<string, { url: string }>} = JSON.parse(readSource("sources"));
   assert.equal(manifest.prefixes.length, new Set(manifest.prefixes).size);
   const sourceCodes = new Set<string>();
+  const sourcePages = new Map<string, Set<string>>();
   for (const prefix of manifest.prefixes) {
     const shard: Record<string, Record<string, number>> = JSON.parse(readSource(prefix.toLowerCase()));
     for (const [code, sources] of Object.entries(shard)) {
       assert(codePattern.test(code) && code.startsWith(prefix) && !sourceCodes.has(code));
       assert(Object.keys(sources).length > 0);
       sourceCodes.add(code);
+      sourcePages.set(code, new Set());
       for (const [source, page] of Object.entries(sources)) {
         assert(manifest.sources[source] && Number.isInteger(page) && page > 0);
+        sourcePages.get(code)!.add(`${manifest.sources[source].url}#page=${page}`);
       }
     }
+  }
+  for (const article of [...engineMonitorCodes, ...systemMonitorCodes, ...drivetrainMonitorCodes]) {
+    assert(article.sources.every(source => sourcePages.get(article.code)?.has(source.url)), `No verified factory row for ${article.code}`);
   }
   const fetchCalls: string[] = [];
   globalThis.fetch = async (input) => {

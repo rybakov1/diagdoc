@@ -7,6 +7,7 @@ export const diagnosticMakes = {
   ford: { name: "Ford", aliases: ["форд"], logo: "ford" },
   honda: { name: "Honda", aliases: ["хонда"], logo: "honda" },
   hyundai: { name: "Hyundai", aliases: ["хендай", "хендэ", "хёндэ", "хундай", "хюндай"], logo: "hyundai" },
+  jeep: { name: "Jeep", aliases: ["джип"], logo: "jeep" },
   kia: { name: "Kia", aliases: ["киа", "кия"], logo: "kia" },
   mazda: { name: "Mazda", aliases: ["мазда"], logo: "mazda" },
   nissan: { name: "Nissan", aliases: ["ниссан"], logo: "nissan" },

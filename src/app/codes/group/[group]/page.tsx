@@ -29,6 +29,8 @@ export default async function Page({ params }: Props) {
     ...makeCodes.filter(item => item.code.startsWith(codeGroup)).map(item => ({ ...item, title: `${diagnosticMakes[item.make].name} · ${item.title}`, href: makeCodePath(item) })),
     ...psaCodes.filter(item => item.code.startsWith(codeGroup)).map(item => ({ code: item.code, title: `Peugeot и Citroën · ${item.subject}`, href: `${psaCatalogPath}${item.code.toLowerCase()}/`, summary: item.detail })),
   ].sort((a, b) => a.code.localeCompare(b.code));
+  const featured = items.slice(0, 60);
+  const remaining = Map.groupBy(items.slice(featured.length), item => item.code.slice(0, 3));
   const search = `/search/?${new URLSearchParams({ q: codeGroup, group: codeGroup })}`;
   return (
     <div className="workspace">
@@ -45,7 +47,7 @@ export default async function Page({ params }: Props) {
         <Link href="/codes/sources/">Заводские таблицы</Link>
       </div>
       <ul className="diagnostic-results">
-        {items.slice(0, 60).map(item => (
+        {featured.map(item => (
           <li key={item.href}>
             <Link href={item.href} prefetch={false}>
               <span className="result-mark"><code className="code-badge">{item.code}</code></span>
@@ -55,7 +57,21 @@ export default async function Page({ params }: Props) {
           </li>
         ))}
       </ul>
-      {items.length > 60 && <Link className="work-button-secondary" href={search}>Все материалы группы {codeGroup}</Link>}
+      {remaining.size > 0 && <section aria-labelledby="remaining-codes">
+        <h2 id="remaining-codes">Остальные материалы группы {codeGroup}</h2>
+        {[...remaining].map(([prefix, entries]) => (
+          <details className="work-panel work-block" key={prefix}>
+            <summary><strong>{prefix} · {entries.length}</strong></summary>
+            <div className="related-links">
+              {entries.map(item => (
+                <Link href={item.href} key={item.href} prefetch={false}>
+                  <span><code>{item.code}</code> {item.title}</span><ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
+          </details>
+        ))}
+      </section>}
     </div>
   );
 }

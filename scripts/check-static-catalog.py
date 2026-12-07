@@ -71,6 +71,7 @@ def main():
     titles = Counter()
     checked_targets = set()
     checked_links = 0
+    outgoing_links = {}
     if len(urls) != len(published):
         errors.append("Duplicate sitemap URLs")
     if missing := sorted(before - published):
@@ -88,10 +89,12 @@ def main():
                 or not all(value.strip() for value in (page.title, page.heading, page.meta.get("description", "")))):
             errors.append(f"Incomplete or inconsistent SEO metadata for {url}")
         titles[page.title] += 1
+        outgoing_links[urlsplit(url).path] = set()
         for href in page.hrefs:
             target = urlsplit(urljoin(url, href))
             if target.scheme not in {"https", "http"} or target.netloc != origin:
                 continue
+            outgoing_links[urlsplit(url).path].add(target.path)
             checked_links += 1
             if target.path not in checked_targets:
                 checked_targets.add(target.path)
@@ -103,6 +106,11 @@ def main():
     search = json.loads(search_file.read_text(encoding="utf-8"))
     if any(urljoin(urls[0], row["href"]) not in published for row in search):
         errors.append("Search links to a URL outside the sitemap")
+    for row in search:
+        if row.get("code") and row["type"] in {"code", "brand"}:
+            group_path = f"/codes/group/{row['code'][0].lower()}/"
+            if row["href"] not in outgoing_links.get(group_path, ()):
+                errors.append(f"{row['href']} is missing from {group_path}")
     if any((root / forbidden).exists() for forbidden in ("research.sqlite3", ".dtc-research", "obdex.json")):
         errors.append("Private research data copied to static export")
     for name in ("/diagnosis/", "/references/dtc/p0171/"):

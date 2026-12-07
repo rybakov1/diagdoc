@@ -29,6 +29,11 @@ RESERVED = re.compile(r"\b(?:reserved|unused|not assigned|manufacturer controlle
 def code_rows(document, source, column):
     for page in document:
         words = [(pymupdf.Rect(word[:4]) * page.rotation_matrix, word[4]) for word in page.get_text("words")]
+        if source.startswith("gm") and not any(
+            word == "Fault" and column[0] <= box.x0 <= column[1] and box.y0 < 90
+            for box, word in words
+        ):
+            continue
         for box, code in words:
             if not CODE.fullmatch(code) or not column[0] <= box.x0 <= column[1]:
                 continue
