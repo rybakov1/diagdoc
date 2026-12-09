@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, ExternalLink } from "lucide-react";
 import { CopyCode } from "@/components/platform/copy-code";
@@ -7,7 +8,24 @@ import { diagnosticAdvice, dtcRelatedLinks } from "@/data/dtc-page-details";
 import { checks, dtcs as platformDtcs, symptoms } from "@/platform/seed";
 import { referenceSymptomPath } from "@/lib/code-links";
 import { breadcrumbJsonLd, articleJsonLd, jsonLd } from "@/lib/seo";
+import { AdSlot } from "@/components/ad-slot";
 import type { ContentItem } from "@/data/content";
+import type { ContentSection } from "@/data/demo-content";
+
+function SectionBody({ entry }: { entry: ContentSection }) {
+  return <>
+    {entry.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+    {entry.list && <ul>{entry.list.map(point => <li key={point}>{point}</li>)}</ul>}
+    {entry.table && <div className="content-table" role="region" aria-label={entry.heading} tabIndex={0}>
+      <table>
+        <thead><tr>{entry.table.columns.map(column => <th scope="col" key={column}>{column}</th>)}</tr></thead>
+        <tbody>{entry.table.rows.map(row => <tr key={row.join("|")}>{row.map((cell, index) => index === 0
+          ? <th scope="row" key={index}>{cell}</th>
+          : <td key={index}>{cell}</td>)}</tr>)}</tbody>
+      </table>
+    </div>}
+  </>;
+}
 
 export function ContentArticle({ item, section, label, path }: { item: ContentItem; section: string; label: string; path: string }) {
   const { slug } = item;
@@ -68,19 +86,28 @@ export function ContentArticle({ item, section, label, path }: { item: ContentIt
           {steps.length > 0 && <section id="diagnostic-steps" className="work-panel work-block">
             <h2>Пошаговая диагностика</h2>
             <ol>{steps.map(step => <li id={step.anchor} key={step.anchor}>
-              {step.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+              <h3>{step.heading}</h3>
+              <SectionBody entry={step} />
             </li>)}</ol>
             {algorithmPath && <Link className="work-button-secondary" href={`${algorithmPath}#reading`}>Открыть алгоритм диагностики</Link>}
             {!algorithmPath && referencePath && referencePath !== path && <Link className="work-button-secondary" href={referencePath}>Открыть связанные проверки</Link>}
           </section>}
-          {bodySections.map(entry => (
-            <section className="work-panel work-block" id={entry.anchor} key={entry.anchor}>
+          {bodySections.map((entry, index) => <Fragment key={entry.anchor}>
+            <section className="work-panel work-block" id={entry.anchor}>
               <h2>{entry.heading}</h2>
               {dashboard && slug === "oil-pressure" && entry.heading === "Что делать"
                 ? <div className="safety-notice critical"><AlertTriangle size={20} aria-hidden="true" /><div>{entry.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div></div>
-                : entry.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+                : <SectionBody entry={entry} />}
             </section>
-          ))}
+            {index === 0 && <AdSlot placement="content" />}
+          </Fragment>)}
+          {item.faq && item.faq.length > 0 && <section className="work-panel work-block content-faq" id="faq">
+            <h2>Частые вопросы</h2>
+            {item.faq.map(entry => <details key={entry.question}>
+              <summary>{entry.question}</summary>
+              <p>{entry.answer}</p>
+            </details>)}
+          </section>}
           {(item.sources.length > 0 || dashboard) && <section className="work-panel work-block">
             <h2>Источники</h2>
             {item.status === "needs_review" && <p>Порядок проверок и допуски сверяйте по сервисной документации вашего автомобиля.</p>}
@@ -90,6 +117,7 @@ export function ContentArticle({ item, section, label, path }: { item: ContentIt
             </div>
           </section>}
           {platformDtc && referencePath === path && <RelatedCodeAlgorithms id={platformDtc.id} />}
+          <AdSlot placement="footer" />
         </article>
         <aside>
           {sections.length > 1 && <section className="work-panel work-block">
@@ -98,6 +126,7 @@ export function ContentArticle({ item, section, label, path }: { item: ContentIt
               {advice && <><a href="#causes">Основные причины</a><a href="#driving">Можно ли продолжать движение</a></>}
               {steps.length > 0 && <a href="#diagnostic-steps">Пошаговая диагностика</a>}
               {bodySections.map(entry => <a key={entry.anchor} href={`#${entry.anchor}`}>{entry.heading}</a>)}
+              {item.faq && item.faq.length > 0 && <a href="#faq">Частые вопросы</a>}
             </div>
           </section>}
           {related.size > 0 && <section className="work-panel work-block">

@@ -10,6 +10,7 @@
     "db:push": "prisma db push",
     "content:check": "tsx scripts/import-content.ts --check",
     "catalog:check": "tsx scripts/check-expansion.ts",
+    "guides:check": "tsx scripts/check-code-guides.ts",
     "content:import": "tsx scripts/import-content.ts",
     "content:export": "tsx scripts/export-published.ts"
   },

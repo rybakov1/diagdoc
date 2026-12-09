@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { adsEnabled } from "@/lib/ads";
 import { MetrikaNavigation } from "@/components/metrika-navigation";
 import { WorkspaceProvider } from "@/platform/store";
 import { PlatformShell } from "@/components/platform/shell";
@@ -45,8 +46,12 @@ const metrikaLoader = `
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ru">
-      {metrikaEnabled && <head>
-        <script id="yandex-metrika" dangerouslySetInnerHTML={{ __html: metrikaLoader }} />
+      {(metrikaEnabled || adsEnabled) && <head>
+        {metrikaEnabled && <script id="yandex-metrika" dangerouslySetInnerHTML={{ __html: metrikaLoader }} />}
+        {adsEnabled && <>
+          <script id="yandex-rtb" dangerouslySetInnerHTML={{ __html: "window.yaContextCb=window.yaContextCb||[]" }} />
+          <script src="https://yandex.ru/ads/system/context.js" async />
+        </>}
       </head>}
       <body>
         {metrikaEnabled && <>

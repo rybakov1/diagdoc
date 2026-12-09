@@ -308,6 +308,20 @@ h1 > .orange { display: none; }
 .dashboard-card .work-card-footer { gap: 8px; }
 .material-frame { margin-bottom: 12px; }
 
+.work-block ul { padding-left: 19px; }
+.work-block ul li + li { margin-top: 6px; }
+.content-table { overflow-x: auto; margin: 12px 0 4px; border: 1px solid var(--line); border-radius: var(--radius-control); }
+.content-table table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+.content-table th, .content-table td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.content-table thead th { background: var(--surface-tint); color: var(--secondary); font-weight: 600; white-space: nowrap; }
+.content-table tbody th { font-weight: 600; color: var(--fg); }
+.content-table tbody tr:last-child > * { border-bottom: 0; }
+.content-faq details { border-bottom: 1px solid var(--line); }
+.content-faq details:last-child { border-bottom: 0; }
+.content-faq summary { cursor: pointer; min-height: 44px; padding: 11px 0; font-weight: 600; }
+.content-faq details p { margin: 0 0 12px; }
+.ad-slot { min-height: 250px; margin: 0 0 16px; }
+
 @media (max-width: 800px) {
   .reference-layout { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .psa-row-system { display: block; grid-column: 2; font-size: .875rem; }

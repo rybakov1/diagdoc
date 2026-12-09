@@ -18,7 +18,15 @@ export const contentSchema = z.object({
   summary: nonEmpty,
   category: nonEmpty,
   status: z.enum(["draft", "needs_review", "published"]),
-  sections: z.array(z.object({ heading: nonEmpty, paragraphs: z.array(nonEmpty).min(1) })),
+  sections: z.array(z.object({
+    heading: nonEmpty,
+    paragraphs: z.array(nonEmpty).min(1),
+    list: z.array(nonEmpty).min(1).optional(),
+    table: z.object({ columns: z.array(nonEmpty).min(2), rows: z.array(z.array(nonEmpty)).min(1) })
+      .refine(table => table.rows.every(row => row.length === table.columns.length), "Every table row needs one cell per column")
+      .optional(),
+  })),
+  faq: z.array(z.object({ question: nonEmpty, answer: nonEmpty })).optional(),
   related: z.array(z.object({ label: nonEmpty, href: z.string().regex(/^\/(?!\/)/, "Use a local path") })),
   sources: z.array(sourceSchema),
   updatedAt: date,

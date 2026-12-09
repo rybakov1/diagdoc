@@ -134,7 +134,8 @@
 .home-resource-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .brands-page { max-width: 760px; }
 .brands-page .work-subtitle a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-.reference-layout #causes ul { list-style: disc; }
+.reference-layout .work-block ul:not([class]) { list-style: disc; }
+.reference-layout #diagnostic-steps li > h3 { margin: 0 0 6px; font-size: 1.0625rem; }
 .reference-layout #diagnostic-steps ol { list-style: decimal; padding-inline-start: 1.4rem; }
 .reference-layout #diagnostic-steps .work-button-secondary { margin-top: 12px; }
 

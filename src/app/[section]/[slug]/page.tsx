@@ -10,7 +10,7 @@ import { ContentArticle } from "@/components/platform/content-article";
 const collections: Record<string, {label: string; items: ContentItem[]}> = {
   codes: { label: "Коды ошибок", items: codes },
   symptoms: { label: "Симптомы", items: symptoms },
-  dashboard: { label: "Индикаторы", items: indicators },
+  dashboard: { label: "Значки на панели", items: indicators },
   guides: { label: "Инструкции", items: guides },
   components: { label: "Компоненты", items: components },
   pids: { label: "Параметры OBD-II", items: pids },

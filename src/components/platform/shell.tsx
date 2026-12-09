@@ -7,19 +7,19 @@ import { Activity, ChevronDown, Menu, Search, X } from "lucide-react";
 
 const mainLinks = [
   { href: "/codes/", label: "Коды ошибок" },
+  { href: "/dashboard/", label: "Значки на панели" },
   { href: "/symptoms/", label: "Симптомы" },
-  { href: "/dashboard/", label: "Индикаторы" },
-  { href: "/algorithms/", label: "Алгоритмы" },
+  { href: "/brands/", label: "Марки авто" },
 ];
 
 const materialLinks = [
+  { href: "/guides/", label: "Инструкции" },
+  { href: "/components/", label: "Компоненты" },
+  { href: "/pids/", label: "Параметры OBD-II" },
+  { href: "/algorithms/", label: "Алгоритмы" },
   { href: "/checks/", label: "Проверки" },
   { href: "/knowledge/", label: "База знаний" },
   { href: "/cases/", label: "Практические случаи" },
-  { href: "/guides/", label: "Инструкции" },
-  { href: "/brands/", label: "Каталог марок" },
-  { href: "/components/", label: "Компоненты" },
-  { href: "/pids/", label: "Параметры OBD-II" },
 ];
 
 const footerLinks = [

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AlertTriangle, ChevronRight, ClipboardCheck } from "lucide-react";
 import { notFound } from "next/navigation";
+import { AdSlot } from "@/components/ad-slot";
 import { CopyCode } from "@/components/platform/copy-code";
 import { PsaBrandLogos } from "@/components/platform/psa-brand-logos";
 import { psaCatalogPath, psaCodes, psaNextStep, psaServiceBox, psaVehicleDocs } from "@/data/psa-codes";
@@ -72,6 +73,7 @@ export default async function Page({ params }: Props) {
               <li><strong>Локализуйте причину.</strong> {plan.checks[1]}</li>
             </ol>
           </section>
+          <AdSlot placement="content" />
         </article>
         <aside>
           <section className="work-panel work-block psa-section">
