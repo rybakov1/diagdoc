@@ -3,20 +3,37 @@ import { ArrowRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { diagnosticMakes, makeCodePath, makeCodesFor, makeCodesPath, type DiagnosticMake } from "@/data/make-codes";
 import { vehicleGuides, vehiclePath } from "@/data/vehicle-guides";
-import { breadcrumbJsonLd, jsonLd, pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, dtcDescription, jsonLd, pageMetadata } from "@/lib/seo";
+import { codes } from "@/data/content";
+import { generalCodeAliases, generalCodePath } from "@/data/general-codes";
+import { dtcRelatedLinks } from "@/data/dtc-page-details";
+import { ReferenceDetail } from "@/components/platform/library";
+import { ContentArticle } from "@/components/platform/content-article";
 
-type Props = { params: Promise<{ make: DiagnosticMake }> };
+// Both /codes/ford/ and /codes/p0171/ match this route before /[section]/[slug]/.
+type Props = { params: Promise<{ make: string }> };
+const articlesBySlug = new Map(codes.filter(item => item.status !== "draft").map(item => [item.slug, item]));
+const aliases = new Map(generalCodeAliases.map(item => [item.id, item]));
+const isMake = (slug: string): slug is DiagnosticMake => Object.hasOwn(diagnosticMakes, slug);
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return Object.keys(diagnosticMakes).map(make => ({ make }));
+  return [...Object.keys(diagnosticMakes), ...articlesBySlug.keys(), ...aliases.keys()].map(make => ({ make }));
 }
 
 export async function generateMetadata({ params }: Props) {
   const { make } = await params;
+  if (!isMake(make)) {
+    const item = articlesBySlug.get(make) ?? aliases.get(make);
+    if (!item) return {};
+    return pageMetadata({
+      title: `${articlesBySlug.has(make) ? "Ошибка " : ""}${item.code} — ${item.title}`,
+      description: dtcDescription(item.code, item.title, item.summary),
+      path: generalCodePath(make),
+    });
+  }
   const brand = diagnosticMakes[make];
-  if (!brand) return {};
   return pageMetadata({
     title: `Коды ошибок ${brand.name} — каталог и диагностика`,
     description: `Расшифровки ошибок ${brand.name} по заводским документам. Для каких моделей подходит инструкция, можно ли ехать и с каких проверок начать.`,
@@ -26,6 +43,14 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function Page({ params }: Props) {
   const { make } = await params;
+  if (!isMake(make)) {
+    const path = generalCodePath(make);
+    const item = articlesBySlug.get(make);
+    if (item) return <ContentArticle item={item} section="codes" label="Коды ошибок" path={path} />;
+    const alias = aliases.get(make);
+    if (!alias) notFound();
+    return <ReferenceDetail id={`dtc:${alias.id}`} codeLinks={dtcRelatedLinks(alias.code, path)} />;
+  }
   const articles = makeCodesFor(make);
   if (articles.length === 0) notFound();
   const brand = diagnosticMakes[make];

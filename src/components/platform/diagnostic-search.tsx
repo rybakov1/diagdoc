@@ -86,9 +86,10 @@ export function matchResults(query: string, results: SearchResult[], group = "",
 export function SearchExamples() {
   return (
     <div className="search-examples" aria-label="Примеры">
-      <Link href="/references/dtc/p0301/"><code>P0301</code></Link>
-      <Link href="/codes/peugeot-citroen/p1351/"><code>P1351</code> Peugeot/Citroën</Link>
-      <Link href="/references/symptom/no-start/">Двигатель не запускается</Link>
+      <span>Примеры</span>
+      <Link href="/references/dtc/p0301/">P0301</Link>
+      <Link href="/codes/p0171/">P0171</Link>
+      <Link href="/references/symptom/no-start/">Не заводится</Link>
     </div>
   );
 }
@@ -107,7 +108,7 @@ export function DiagnosticSearchForm({ initialQuery = "", suggestions = [] }: { 
         <div className="work-input-wrap">
           <Search size={20} aria-hidden="true" />
           <input id="diagnostic-query" className="ym-disable-keys" name="q" type="search" value={query} onChange={event => setQuery(event.target.value)} list={suggestions.length ? "diagnostic-suggestions" : undefined}
-            placeholder="Например, P0301 или не заводится" autoComplete="off" maxLength={120} required />
+            placeholder="Код ошибки или симптом" autoComplete="off" maxLength={120} required enterKeyHint="search" />
           {suggestions.length > 0 && <datalist id="diagnostic-suggestions">
             {suggestions.filter(code => code.startsWith(parseDiagnosticQuery(query).text.toUpperCase())).slice(0, 10).map(code => <option value={code} key={code} />)}
           </datalist>}
@@ -190,6 +191,9 @@ function SearchPageContent() {
   const [catalog, setCatalog] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(true);
   const [failure, setFailure] = useState(false);
+  useEffect(() => {
+    if (!query) document.getElementById("diagnostic-query")?.focus({ preventScroll: true });
+  }, [query]);
   useEffect(() => {
     let active = true;
     fetchSearchCatalog().then(rows => {

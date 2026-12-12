@@ -31,10 +31,10 @@ export async function generateMetadata({ params }: { params: Promise<{section:st
 
 export default async function Category({ params }: { params: Promise<{section:string}> }) {
   const { section } = await params;
-  if (section === "codes") return <CodesHub generalCodes={generalCodes.slice(0, 100)} total={generalCodes.length} />;
+  if (section === "codes") return <CodesHub generalCodes={generalCodes} />;
   if (section === "symptoms") return <>
     <SymptomsHub />
-    <section className="workspace">
+    <section className="workspace symptom-articles">
       <h2>Разбор симптомов</h2>
       <div className="work-grid">{symptoms.filter(item => item.status !== "draft").map(item => (
         <Link className="work-card" href={`/symptoms/${item.slug}/`} key={item.slug}><h3>{item.title}</h3><p>{item.summary}</p></Link>

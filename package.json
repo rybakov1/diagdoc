@@ -15,6 +15,7 @@
     "content:export": "tsx scripts/export-published.ts"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
     "@prisma/client": "^6.0.0",
     "@xyflow/react": "^12.12.1",
     "lucide-react": "^0.468.0",

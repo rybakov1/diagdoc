@@ -20,25 +20,27 @@ export default function Page() {
       <header className="work-page-head">
         <h1 className="work-heading">Каталог марок<span className="orange">.</span></h1>
       </header>
-      <PsaEntry note={`${psaCodes.length} кодов`} />
-      {(Object.keys(diagnosticMakes) as DiagnosticMake[]).map(make => {
-        const { name, logo } = diagnosticMakes[make];
-        const codes = Array.from(new Set(makeCodesFor(make).flatMap(item => [item.code, ...(item.relatedCodes ?? [])])));
-        if (codes.length === 0) return null;
-        const preview = codes.slice(0, 6).join(", ") + (codes.length > 6 ? ` и ещё ${codes.length - 6}` : "");
-        return (
-          <Link href={makeCodesPath(make)} className="psa-entry" key={make}>
-            <img className="make-code-logo" src={`/brands/${logo}.svg`} width={48} height={36} alt="" />
-            <span><strong>{name}</strong><small>{preview}</small></span>
-            <ChevronRight className="psa-chevron" size={20} aria-hidden="true" />
-          </Link>
-        );
-      })}
-      <Link href={jacS5Path} className="psa-entry">
-        <span className="work-icon jac-brand-mark" aria-hidden="true">JAC</span>
-        <span><strong>JAC S5</strong><small>{jacS5Summary}</small></span>
-        <ChevronRight className="psa-chevron" size={20} aria-hidden="true" />
-      </Link>
+      <div className="brand-list">
+        <PsaEntry note={`${psaCodes.length} кодов`} />
+        {(Object.keys(diagnosticMakes) as DiagnosticMake[]).map(make => {
+          const { name, logo } = diagnosticMakes[make];
+          const codes = Array.from(new Set(makeCodesFor(make).flatMap(item => [item.code, ...(item.relatedCodes ?? [])])));
+          if (codes.length === 0) return null;
+          const preview = codes.slice(0, 3).join(", ") + (codes.length > 3 ? ` и ещё ${codes.length - 3}` : "");
+          return (
+            <Link href={makeCodesPath(make)} className="psa-entry" key={make}>
+              <img className="make-code-logo" src={`/brands/${logo}.svg`} width={48} height={36} alt="" />
+              <span><strong>{name}</strong><small>{preview}</small></span>
+              <ChevronRight className="psa-chevron" size={20} aria-hidden="true" />
+            </Link>
+          );
+        })}
+        <Link href={jacS5Path} className="psa-entry">
+          <span className="work-icon jac-brand-mark" aria-hidden="true">JAC</span>
+          <span><strong>JAC S5</strong><small>{jacS5Summary}</small></span>
+          <ChevronRight className="psa-chevron" size={20} aria-hidden="true" />
+        </Link>
+      </div>
     </div>
   );
 }

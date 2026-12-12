@@ -2,21 +2,18 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Activity, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, CircleAlert, ClipboardList, Copy, FileText, Gauge, GitBranch, ListChecks, Plus, Search, ShieldAlert, Wrench } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ChevronRight, CircleAlert, ClipboardList, Copy, GitBranch, Plus, Search, ShieldAlert, Wrench } from "lucide-react";
 import { Background, Controls, ReactFlow } from "@xyflow/react";
-import { psaCatalogPath, psaCodes } from "@/data/psa-codes";
 import type { GeneralCodeResult } from "@/data/general-codes";
 import { referenceDtcPath as generalCodePath, referenceSymptomPath as symptomUrl } from "@/lib/code-links";
 import { diagnosticGroups, groupPath, groups } from "@/lib/catalog-sections";
-import { jacS5Guides, jacS5Path, jacS5Summary } from "@/data/jac-s5";
+import { jacS5Guides } from "@/data/jac-s5";
 import { normalizeText, parseDiagnosticQuery, symptomKeywords } from "@/lib/diagnostic-query";
 import { algorithms as seedAlgorithms, checks, dtcs, symptoms, articles, cases, vehicles } from "@/platform/seed";
 import { useWorkspace } from "@/platform/store";
 import { Breadcrumbs } from "./breadcrumbs";
-import { PsaBrandLogos } from "./psa-brand-logos";
 import { PsaEntry } from "./psa-entry";
 import { CopyCode } from "./copy-code";
-import { DiagnosticSearchForm, SearchExamples } from "./diagnostic-search";
 import { MediaFrame } from "./media-frame";
 import type { Algorithm, AlgorithmGraph, AlgorithmNode } from "@/platform/models";
 const url=(path:string,id:string)=>`${path}?id=${encodeURIComponent(id)}`;
@@ -54,97 +51,6 @@ function pickById<T extends { id: string }>(items: T[], ids: string[]) {
     const item = items.find(entry => entry.id === id);
     return item ? [item] : [];
   });
-}
-
-const featuredPsa = ["P1351", "P0087", "P0420", "U1118"].flatMap(code => {
-  const item = psaCodes.find(entry => entry.code === code);
-  return item ? [item] : [];
-});
-const featuredCodes = pickById(dtcs, ["p0301", "p0171", "p0562", "p0335", "p0700", "u0100"]);
-const primaryEntries = [
-  { href: "/codes/", title: "Коды ошибок", detail: "Расшифровки OBD-II", icon: Activity },
-  { href: "/symptoms/", title: "По симптомам", detail: "Если код неизвестен", icon: ListChecks },
-  { href: "/dashboard/", title: "Индикаторы панели", detail: "Поиск по значку", icon: Gauge },
-];
-const materialEntries = [
-  { href: "/algorithms/", title: "Алгоритмы", icon: GitBranch },
-  { href: "/checks/", title: "Проверки", icon: Wrench },
-  { href: "/knowledge/", title: "База знаний", icon: BookOpen },
-  { href: "/cases/", title: "Практические случаи", icon: ClipboardList },
-  { href: "/guides/", title: "Инструкции", icon: FileText },
-];
-
-export function Overview() {
-  return (
-    <div className="workspace home-page">
-      <section className="home-intro">
-        <div className="home-intro-copy">
-          <h1>Справочник автомобильной диагностики: коды ошибок и симптомы</h1>
-          <p>Найдите расшифровку кода и узнайте, с какой проверки начать.</p>
-          <DiagnosticSearchForm />
-          <SearchExamples />
-        </div>
-        <MediaFrame kind="scanner" className="home-media" source={{
-          src: "/illustrations/obd-scanner.webp", alt: "Ручной OBD-II-сканер с кабелем на сиденье автомобиля", width: 960, height: 720,
-        }} />
-      </section>
-
-      <nav className="home-entry-grid" aria-label="Разделы диагностики">
-        {primaryEntries.map(({ href, title, detail, icon: Icon }) => (
-          <Link className="home-entry" key={href} href={href}>
-            <span className="entry-icon"><Icon size={24} aria-hidden="true" /></span>
-            <span><strong>{title}</strong><small>{detail}</small></span>
-            <ArrowRight size={17} aria-hidden="true" />
-          </Link>
-        ))}
-      </nav>
-
-      <section className="home-makes" aria-labelledby="home-brands">
-        <div className="home-section-head">
-          <h2 id="home-brands">Каталоги марок</h2>
-          <Link className="home-more" href="/brands/">Все марки</Link>
-        </div>
-        <Link className="home-brand" href={psaCatalogPath}>
-          <PsaBrandLogos className="home-brand-mark" />
-          <span><strong>Peugeot и Citroën</strong><small>{psaCodes.length} кодов с расшифровкой и первичными проверками</small></span>
-          <ArrowRight size={18} aria-hidden="true" />
-        </Link>
-        <Link className="home-brand" href={jacS5Path}>
-          <span className="work-icon jac-brand-mark" aria-hidden="true">JAC</span>
-          <span><strong>JAC S5</strong><small>{jacS5Summary}</small></span>
-          <ArrowRight size={18} aria-hidden="true" />
-        </Link>
-      </section>
-
-      <section className="home-panel" aria-labelledby="home-codes">
-        <div className="home-section-head">
-          <h2 id="home-codes">Коды для быстрого доступа</h2>
-          <Link className="home-more" href="/codes/">Все коды</Link>
-        </div>
-        <div className="home-pair">
-          {featuredCodes.map(item => (
-            <Link className="home-code" key={item.id} href={generalCodePath(item.id)}>
-              <b>{item.code}</b><span>{item.title}</span>
-            </Link>
-          ))}
-          {featuredPsa.map(item => (
-            <Link className="home-code" key={item.code} href={`${psaCatalogPath}${item.code.toLowerCase()}/`}>
-              <b>{item.code}</b><span>{item.subject} <small>Peugeot и Citroën</small></span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="home-resources" aria-labelledby="home-materials">
-        <h2 id="home-materials">Материалы</h2>
-        <div className="home-resource-list">
-          {materialEntries.map(({href, title, icon: Icon}) => (
-            <Link className="work-button-secondary" key={href} href={href}><Icon size={18} aria-hidden="true" />{title}</Link>
-          ))}
-        </div>
-      </section>
-    </div>
-  );
 }
 
 export function AlgorithmsPage(){const {algorithms,user}=useWorkspace();const [q,setQ]=useState('');const [system,setSystem]=useState('Все системы');const publicItems=algorithms.filter(a=>a.status==='published');const systems=Array.from(new Set(publicItems.map(a=>a.system)));const filtered=publicItems.filter(a=>(system==='Все системы'||a.system===system)&&algorithmSearchText(a).toLowerCase().includes(q.toLowerCase().trim()));return <div className="workspace"><Breadcrumbs label="Алгоритмы" path="/algorithms/" /><PageHead title="Алгоритмы" action={user ? <Link className="work-button" href="/editor/"><Plus size={16}/> Новый алгоритм</Link> : undefined}/><div className="work-toolbar"><SearchInput value={q} onChange={setQ} placeholder="Название, код или симптом"/><select className="work-select" aria-label="Система" value={system} onChange={e=>setSystem(e.target.value)}><option>Все системы</option>{systems.map(x=><option key={x}>{x}</option>)}</select></div><div className="work-section-head"><p>МАТЕРИАЛОВ: {filtered.length}</p></div>{filtered.length?<div className="work-grid">{filtered.map(a=><AlgorithmCard key={a.id} item={a}/>)}</div>:<Empty>Подходящих алгоритмов пока нет. Измените запрос или фильтр.</Empty>}</div>}
@@ -329,7 +235,7 @@ export function CheckDetail({ id }: { id: string }) {
     </div>
   );
 }
-export function CodesHub({ generalCodes, total }: { generalCodes: GeneralCodeResult[]; total: number }) {
+export function CodesHub({ generalCodes }: { generalCodes: GeneralCodeResult[] }) {
   const [query, setQuery] = useState("");
   const [system, setSystem] = useState("");
   const systems = [...new Set(generalCodes.map(item => item.system))].sort((a, b) => a.localeCompare(b, "ru"));
@@ -340,13 +246,11 @@ export function CodesHub({ generalCodes, total }: { generalCodes: GeneralCodeRes
   });
 
   return (
-    <div className="workspace">
+    <div className="workspace codes-page">
       <Breadcrumbs label="Коды ошибок" path="/codes/" />
-      <PageHead title="Коды ошибок OBD-II" description="Выберите группу P, B, C или U, откройте нужную марку или введите код со сканера." action={<Link className="work-button-secondary" href="/brands/">Коды по маркам</Link>} />
-      <PsaEntry note="Марочные расшифровки и первичные проверки" />
+      <PageHead title="Коды ошибок OBD-II" action={<Link className="work-button-secondary" href="/brands/">Коды по маркам <ArrowRight size={17} /></Link>} />
       <nav className="work-inline-list dtc-category-links" aria-label="Группы кодов">
-        {groups.map(group => <Link href={groupPath(group)} key={group}>{diagnosticGroups[group].title} · {diagnosticGroups[group].system}</Link>)}
-        <Link href="/codes/sources/">Заводские таблицы</Link>
+        {groups.map(group => <Link href={groupPath(group)} key={group}><code>{group.toUpperCase()}</code>{diagnosticGroups[group].system}</Link>)}
       </nav>
       <div className="work-toolbar">
         <SearchInput value={query} onChange={setQuery} placeholder="Поиск по коду или описанию" />
@@ -356,15 +260,19 @@ export function CodesHub({ generalCodes, total }: { generalCodes: GeneralCodeRes
         </select>
         {(query || system) && <button className="work-button-secondary" type="button" onClick={() => { setQuery(""); setSystem(""); }}>Сбросить фильтры</button>}
       </div>
-      <p className="result-count" role="status">{total > generalCodes.length ? `В подборке: ${items.length}` : `Найдено: ${items.length}`}</p>
+      <div className="catalog-filters">
+        <p className="psa-count" role="status">Общие коды · {items.length}</p>
+        <Link className="work-text-link" href="/codes/sources/">Заводские таблицы</Link>
+        {query && <Link className="work-text-link" href={`/search/?${new URLSearchParams({ q: query })}`}>Искать по всем материалам</Link>}
+      </div>
       {items.length ? <ul className="diagnostic-results">{items.map(item => (
-        <li key={item.href}><Link href={item.href}>
+        <li key={item.href}><Link href={item.href} prefetch={false}>
           <span className="result-mark"><code className="code-badge">{item.code}</code></span>
           <span className="result-copy"><small>{item.system}</small><strong>{item.title}</strong><span>{item.summary}</span></span>
           <ArrowRight size={17} aria-hidden="true" />
         </Link></li>
       ))}</ul> : <Empty>Коды не найдены. Проверьте написание или сбросьте фильтры.</Empty>}
-      {(query || total > generalCodes.length) && <Link className="work-button-secondary" href={`/search/?${new URLSearchParams({ q: query })}`}>Искать по всем материалам</Link>}
+      <PsaEntry note="Марочные расшифровки и первичные проверки" />
     </div>
   );
 }
@@ -377,13 +285,16 @@ export function SymptomsHub() {
   });
   return (
     <div className="workspace">
-      <Breadcrumbs label="Симптомы" path="/symptoms/" /><PageHead title="Неисправности автомобиля по симптомам: причины и диагностика" description="Выберите знакомый признак, чтобы открыть связанные проверки." />
+      <Breadcrumbs label="Симптомы" path="/symptoms/" /><PageHead title="Диагностика по симптомам" description="Выберите знакомый признак, чтобы открыть связанные проверки." />
       <div className="work-toolbar"><SearchInput value={query} onChange={setQuery} placeholder="Найти симптом" /></div>
-      {items.length ? <div className="work-grid">{items.map(item => (
-        <Link key={item.id} href={symptomUrl(item.id)} className="work-card">
-          <div className="work-card-header"><span className="work-icon"><ListChecks size={20} aria-hidden="true" /></span><span className="work-chip">{item.system}</span></div>
-          <h3>{item.title}</h3>
-          <p>{item.summary}</p>
+      {items.length ? <div className="symptom-list">{items.map(item => (
+        <Link key={item.id} href={symptomUrl(item.id)}>
+          <div>
+            <small>{item.system}</small>
+            <h2>{item.title}</h2>
+            <p>{item.summary}</p>
+          </div>
+          <ChevronRight size={18} aria-hidden="true" />
         </Link>
       ))}</div> : <Empty>Симптом не найден. Попробуйте изменить запрос.</Empty>}
     </div>

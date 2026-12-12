@@ -3,6 +3,7 @@ import { adsEnabled } from "@/lib/ads";
 import { MetrikaNavigation } from "@/components/metrika-navigation";
 import { WorkspaceProvider } from "@/platform/store";
 import { PlatformShell } from "@/components/platform/shell";
+import "@fontsource-variable/manrope";
 import "./globals.css";
 import "./platform.css";
 import "@xyflow/react/dist/style.css";

@@ -1,14 +1,14 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Activity, ChevronDown, Menu, Search, X } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { ChevronDown, Menu, Search, X } from "lucide-react";
 
 const mainLinks = [
   { href: "/codes/", label: "Коды ошибок" },
-  { href: "/dashboard/", label: "Значки на панели" },
   { href: "/symptoms/", label: "Симптомы" },
+  { href: "/dashboard/", label: "Индикаторы" },
   { href: "/brands/", label: "Марки авто" },
 ];
 
@@ -37,14 +37,19 @@ const footerLinks = [
 function Brand() {
   return (
     <Link href="/" className="brand site-brand" aria-label="DiagDoc — главная">
-      <span className="brand-mark"><Activity size={22} strokeWidth={2.5} aria-hidden="true" /></span>
-      <span>Diag<span className="site-brand-accent">Doc</span></span>
+      <svg width="40" height="36" viewBox="0 0 40 36" fill="none" aria-hidden="true">
+        <path d="M4.6 28A17 17 0 0 1 28 5.9M35.4 28A17 17 0 0 0 35 13" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+        <path d="M34.8 3.4 23.9 24.7a4.5 4.5 0 1 1-7.3-5.2Z" fill="currentColor"/>
+      </svg>
+      <span>DiagDoc</span>
     </Link>
   );
 }
 
 export function PlatformShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const header = useRef<HTMLElement>(null);
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const materials = useRef<HTMLDetailsElement>(null);
@@ -61,10 +66,33 @@ export function PlatformShell({ children }: { children: ReactNode }) {
     if (materials.current) materials.current.open = false;
   }
 
+  useEffect(() => {
+    function dismiss(event: Event) {
+      if (!header.current?.contains(event.target as Node)) closeMenus();
+    }
+    function searchShortcut(event: KeyboardEvent) {
+      if (event.key !== "/" || event.ctrlKey || event.altKey || event.metaKey ||
+          (event.target as HTMLElement).closest("input, textarea, select, [contenteditable]")) return;
+      event.preventDefault();
+      closeMenus();
+      const input = document.getElementById("diagnostic-query");
+      if (input) input.focus();
+      else router.push("/search/");
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", searchShortcut);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", searchShortcut);
+    };
+  }, [router]);
+
   return (
     <div className="app-frame">
       <a href="#main-content" className="site-skip">К содержанию</a>
-      <header className="site-header" onKeyDown={event => {
+      <header ref={header} className="site-header" onKeyDown={event => {
         if (event.key !== "Escape") return;
         if (materials.current?.open) {
           materials.current.open = false;
@@ -78,11 +106,11 @@ export function PlatformShell({ children }: { children: ReactNode }) {
           <Brand />
           <div className="site-header-actions">
             <Link href="/search/" className="site-header-search" aria-label="Поиск по сайту" aria-current={pathname === "/search/" ? "page" : undefined} onClick={closeMenus}>
-              <Search size={18} aria-hidden="true" /><span>Поиск</span>
+              <Search size={19} aria-hidden="true" /><span>Поиск</span><kbd aria-hidden="true">/</kbd>
             </Link>
             <button ref={menuButton} type="button" className="site-menu-toggle" aria-controls="site-navigation" aria-expanded={menuOpen}
               onClick={() => menuOpen ? closeMenus() : setMenuPath(pathname)}>
-              {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />} Меню
+              {menuOpen ? <X size={23} aria-hidden="true" /> : <Menu size={23} aria-hidden="true" />} <span className="site-visually-hidden">Меню</span>
             </button>
           </div>
           <nav id="site-navigation" aria-label="Основное меню" className={`site-nav${menuOpen ? " is-open" : ""}`}>
