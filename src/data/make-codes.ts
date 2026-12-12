@@ -1,4 +1,12 @@
 import { reviewedMakeCodes } from "./verified-make-codes";
+import { fordGuides } from "./brand-code-guides/ford";
+import { domesticGuides } from "./brand-code-guides/domestic";
+import { foreignGuides } from "./brand-code-guides/foreign";
+import { fordRevisions } from "./brand-code-guides/revisions-ford";
+import { brandForeignRevisions } from "./brand-code-guides/revisions-foreign";
+import { brandRepairRevisions } from "./brand-code-guides/revisions-repair";
+import { brandSafetyRevisions } from "./brand-code-guides/revisions-safety";
+import type { BrandCodeGuideDetails } from "./brand-code-guides/shared";
 
 export const diagnosticMakes = {
   audi: { name: "Audi", aliases: ["ауди"], logo: "audi" },
@@ -9,6 +17,7 @@ export const diagnosticMakes = {
   hyundai: { name: "Hyundai", aliases: ["хендай", "хендэ", "хёндэ", "хундай", "хюндай"], logo: "hyundai" },
   jeep: { name: "Jeep", aliases: ["джип"], logo: "jeep" },
   kia: { name: "Kia", aliases: ["киа", "кия"], logo: "kia" },
+  lada: { name: "Lada", aliases: ["лада", "ваз", "автоваз"], logo: "lada" },
   mazda: { name: "Mazda", aliases: ["мазда"], logo: "mazda" },
   nissan: { name: "Nissan", aliases: ["ниссан"], logo: "nissan" },
   subaru: { name: "Subaru", aliases: ["субару"], logo: "subaru" },
@@ -32,7 +41,7 @@ export type MakeCode = {
   decision: string;
   sources: { title: string; url: string }[];
   updatedAt?: string;
-};
+} & Partial<BrandCodeGuideDetails>;
 
 export function makeCodesPath(make: DiagnosticMake) {
   return `/codes/${make}/`;
@@ -46,7 +55,7 @@ export function makeCodesFor(make: string) {
   return makeCodes.filter(entry => entry.make === make);
 }
 
-export const makeCodes: MakeCode[] = [
+const existingMakeCodes: MakeCode[] = [
   ...reviewedMakeCodes,
   {
     make: "audi", code: "P2279", relatedCodes: ["P0507"],
@@ -357,4 +366,12 @@ export const makeCodes: MakeCode[] = [
     decision: "Замена клапана обоснована при подтверждённой неисправности. В заводской процедуре сервис оценивает изменение работы двигателя и топливных коррекций с заведомо исправным клапаном.",
     sources: [{ title: "Volkswagen 2025501, диагностика вентиляции картера и коррекций MVB 32", url: "https://static.nhtsa.gov/odi/tsbs/2012/SB-10073981-2280.pdf" }],
   },
+];
+
+const revisions = [...fordRevisions, ...brandForeignRevisions, ...brandRepairRevisions, ...brandSafetyRevisions];
+const revisedMakeCodes = new Map(revisions.map(item => [makeCodePath(item), item]));
+
+export const makeCodes: MakeCode[] = [
+  ...existingMakeCodes.map(item => ({ ...item, ...revisedMakeCodes.get(makeCodePath(item)) })),
+  ...domesticGuides, ...fordGuides, ...foreignGuides,
 ];

@@ -23,11 +23,13 @@ export default function Page() {
       <PsaEntry note={`${psaCodes.length} кодов`} />
       {(Object.keys(diagnosticMakes) as DiagnosticMake[]).map(make => {
         const { name, logo } = diagnosticMakes[make];
-        const codes = Array.from(new Set(makeCodesFor(make).flatMap(item => [item.code, ...(item.relatedCodes ?? [])]))).join(", ");
+        const codes = Array.from(new Set(makeCodesFor(make).flatMap(item => [item.code, ...(item.relatedCodes ?? [])])));
+        if (codes.length === 0) return null;
+        const preview = codes.slice(0, 6).join(", ") + (codes.length > 6 ? ` и ещё ${codes.length - 6}` : "");
         return (
           <Link href={makeCodesPath(make)} className="psa-entry" key={make}>
             <img className="make-code-logo" src={`/brands/${logo}.svg`} width={48} height={36} alt="" />
-            <span><strong>{name}</strong><small>{codes}</small></span>
+            <span><strong>{name}</strong><small>{preview}</small></span>
             <ChevronRight className="psa-chevron" size={20} aria-hidden="true" />
           </Link>
         );

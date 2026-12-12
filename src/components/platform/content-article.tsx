@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, ExternalLink } from "lucide-react";
 import { CopyCode } from "@/components/platform/copy-code";
+import { ContentAdvice, ContentFaq, ContentSectionBody } from "@/components/platform/content-blocks";
 import { DashboardMark, dashboardMarkSource } from "@/components/platform/dashboard-mark";
 import { RelatedCodeAlgorithms } from "@/components/platform/library";
 import { diagnosticAdvice, dtcRelatedLinks } from "@/data/dtc-page-details";
@@ -10,22 +11,6 @@ import { referenceSymptomPath } from "@/lib/code-links";
 import { breadcrumbJsonLd, articleJsonLd, jsonLd } from "@/lib/seo";
 import { AdSlot } from "@/components/ad-slot";
 import type { ContentItem } from "@/data/content";
-import type { ContentSection } from "@/data/demo-content";
-
-function SectionBody({ entry }: { entry: ContentSection }) {
-  return <>
-    {entry.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-    {entry.list && <ul>{entry.list.map(point => <li key={point}>{point}</li>)}</ul>}
-    {entry.table && <div className="content-table" role="region" aria-label={entry.heading} tabIndex={0}>
-      <table>
-        <thead><tr>{entry.table.columns.map(column => <th scope="col" key={column}>{column}</th>)}</tr></thead>
-        <tbody>{entry.table.rows.map(row => <tr key={row.join("|")}>{row.map((cell, index) => index === 0
-          ? <th scope="row" key={index}>{cell}</th>
-          : <td key={index}>{cell}</td>)}</tr>)}</tbody>
-      </table>
-    </div>}
-  </>;
-}
 
 export function ContentArticle({ item, section, label, path }: { item: ContentItem; section: string; label: string; path: string }) {
   const { slug } = item;
@@ -73,21 +58,12 @@ export function ContentArticle({ item, section, label, path }: { item: ContentIt
 
       <div className="work-split reference-layout">
         <article>
-          {advice && <>
-            <section id="causes" className="work-panel work-block">
-              <h2>Основные причины неисправности</h2>
-              <ul>{advice.causes.map(cause => <li key={cause}>{cause}</li>)}</ul>
-            </section>
-            <section id="driving" className="work-panel work-block">
-              <h2>Можно ли продолжать движение</h2>
-              <p>{advice.driving}</p>
-            </section>
-          </>}
+          {advice && <ContentAdvice advice={advice} />}
           {steps.length > 0 && <section id="diagnostic-steps" className="work-panel work-block">
             <h2>Пошаговая диагностика</h2>
             <ol>{steps.map(step => <li id={step.anchor} key={step.anchor}>
               <h3>{step.heading}</h3>
-              <SectionBody entry={step} />
+              <ContentSectionBody entry={step} />
             </li>)}</ol>
             {algorithmPath && <Link className="work-button-secondary" href={`${algorithmPath}#reading`}>Открыть алгоритм диагностики</Link>}
             {!algorithmPath && referencePath && referencePath !== path && <Link className="work-button-secondary" href={referencePath}>Открыть связанные проверки</Link>}
@@ -97,17 +73,11 @@ export function ContentArticle({ item, section, label, path }: { item: ContentIt
               <h2>{entry.heading}</h2>
               {dashboard && slug === "oil-pressure" && entry.heading === "Что делать"
                 ? <div className="safety-notice critical"><AlertTriangle size={20} aria-hidden="true" /><div>{entry.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div></div>
-                : <SectionBody entry={entry} />}
+                : <ContentSectionBody entry={entry} />}
             </section>
             {index === 0 && <AdSlot placement="content" />}
           </Fragment>)}
-          {item.faq && item.faq.length > 0 && <section className="work-panel work-block content-faq" id="faq">
-            <h2>Частые вопросы</h2>
-            {item.faq.map(entry => <details key={entry.question}>
-              <summary>{entry.question}</summary>
-              <p>{entry.answer}</p>
-            </details>)}
-          </section>}
+          <ContentFaq entries={item.faq} />
           {(item.sources.length > 0 || dashboard) && <section className="work-panel work-block">
             <h2>Источники</h2>
             {item.status === "needs_review" && <p>Порядок проверок и допуски сверяйте по сервисной документации вашего автомобиля.</p>}

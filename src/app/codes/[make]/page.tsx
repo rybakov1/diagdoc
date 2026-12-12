@@ -17,10 +17,9 @@ export async function generateMetadata({ params }: Props) {
   const { make } = await params;
   const brand = diagnosticMakes[make];
   if (!brand) return {};
-  const codes = makeCodesFor(make).map(item => item.code).join(", ");
   return pageMetadata({
     title: `Коды ошибок ${brand.name} — каталог и диагностика`,
-    description: `Коды ошибок ${brand.name}: ${codes}. Где искать причину, какие модели указаны в бюллетенях производителя и как подтвердить неисправность.`,
+    description: `Расшифровки ошибок ${brand.name} по заводским документам. Для каких моделей подходит инструкция, можно ли ехать и с каких проверок начать.`,
     path: makeCodesPath(make),
   });
 }

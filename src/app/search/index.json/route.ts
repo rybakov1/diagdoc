@@ -4,6 +4,7 @@ import { components, pids } from "@/data/encyclopedia-content";
 import { jacS5Aliases, jacS5Articles, jacS5Path, jacS5Summary } from "@/data/jac-s5";
 import { diagnosticMakes, makeCodePath, makeCodes } from "@/data/make-codes";
 import { psaCatalogPath, psaCodes } from "@/data/psa-codes";
+import { psaCodeGuides } from "@/data/psa-code-guides";
 import { vehicleGuides, vehiclePath } from "@/data/vehicle-guides";
 import { psaSearchAliases, symptomKeywords } from "@/lib/diagnostic-query";
 import { referenceSymptomPath } from "@/lib/code-links";
@@ -24,7 +25,7 @@ export function GET() {
     ...generalCodes.map(({ titleEn, keywords, ...item }) => ({ ...item, type: "code" as const, keywords: [titleEn, keywords].filter(Boolean).join(" ") })),
     ...psaCodes.map(item => ({
       type: "brand" as const, code: item.code, href: `${psaCatalogPath}${item.code.toLowerCase()}/`,
-      title: item.subject, summary: item.detail, system: item.system,
+      title: psaCodeGuides[item.code]?.title ?? item.subject, summary: psaCodeGuides[item.code]?.summary ?? item.detail, system: item.system,
       makeName: "Peugeot и Citroën", makeAliases: psaSearchAliases,
     })),
     ...makeCodes.map(item => {

@@ -5,6 +5,7 @@ import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import sitemap from "../src/app/sitemap";
+import { makeCodePath, makeCodes } from "../src/data/make-codes";
 import { contentSchema } from "../src/lib/content-schema";
 import type { CodeGuide } from "../src/data/code-guides/shared";
 
@@ -12,13 +13,56 @@ const MIN_WORDS = 450;
 const STEP_HEADING = /^(как провер|с чего нач|что провери|первые действия|как проводят диагностику|как подтвердить|как локализовать|как разделить причины|диагностика в сервисе)/i;
 const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
+function sectionText(sections: CodeGuide["sections"]) {
+  return sections.flatMap(entry => [entry.heading, ...entry.paragraphs, ...(entry.list ?? []), ...(entry.table ? [...entry.table.columns, ...entry.table.rows.flat()] : [])]);
+}
+
 function guideText(guide: CodeGuide) {
   return [
     guide.summary,
-    ...guide.sections.flatMap(entry => [entry.heading, ...entry.paragraphs, ...(entry.list ?? []), ...(entry.table ? [...entry.table.columns, ...entry.table.rows.flat()] : [])]),
+    ...sectionText(guide.sections),
     ...(guide.faq ?? []).flatMap(entry => [entry.question, entry.answer]),
     ...guide.advice.causes, guide.advice.driving,
   ];
+}
+
+function checkBrandGuides(publicPaths: Set<string>) {
+  const paragraphs = new Map<string, string>();
+
+  for (const item of makeCodes) {
+    if (!item.advice && !item.sections && !item.faq) continue;
+    const path = makeCodePath(item);
+    const sections = item.sections ?? [];
+    const faq = item.faq ?? [];
+    const parsed = contentSchema.safeParse({
+      ...item,
+      slug: item.code.toLowerCase(),
+      group: item.code[0],
+      category: item.system,
+      status: "needs_review",
+      sections,
+      related: item.related ?? [],
+    });
+    assert(parsed.success, `${path}: ${parsed.error?.message}`);
+    assert(publicPaths.has(path), `Missing canonical URL ${path}`);
+    assert(item.applicability.trim() && item.decision.trim() && item.vehicle.trim(), `${path}: missing scope or decision`);
+    assert(item.sources.length > 0, `${path}: needs a source`);
+    assert(item.checks.length >= 3 && item.symptoms.length > 0, `${path}: missing diagnostics or symptoms`);
+    const advice = item.advice;
+    assert(advice && advice.driving.trim() && advice.causes.length >= 3, `${path}: missing causes or driving advice`);
+    assert(sections.length > 0 && faq.length >= 3, `${path}: missing brand details or FAQ`);
+    for (const { href } of item.related ?? []) assert(publicPaths.has(new URL(href, "https://diagdoc.ru").pathname), `${path}: missing related page ${href}`);
+
+    const parts = [item.summary, item.applicability, ...item.symptoms, ...item.checks, item.decision,
+      ...advice.causes, advice.driving, ...sectionText(sections), ...faq.flatMap(({ question, answer }) => [question, answer])];
+    assert(!parts.some(part => !part.trim() || /\[ПРОВЕРИТЬ\]|\bTODO\b|lorem ipsum/.test(part)), `${path}: empty text or review marker`);
+    for (const paragraph of [...item.checks, ...sections.flatMap(({ paragraphs }) => paragraphs)]) {
+      const owner = paragraphs.get(paragraph);
+      assert(!owner || owner === path, `${path}: diagnostic text repeated from ${owner}`);
+      paragraphs.set(paragraph, path);
+    }
+    console.log(`ok   ${path} ${words(parts.join(" "))} words`);
+  }
 }
 
 async function main() {
@@ -64,6 +108,7 @@ async function main() {
     }
   }
   console.log(report.join("\n"));
+  if (!process.argv.slice(2).length) checkBrandGuides(publicPaths);
   if (failed) process.exitCode = 1;
 }
 

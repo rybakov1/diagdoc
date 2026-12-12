@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { notFound } from "next/navigation";
 import { CopyCode } from "@/components/platform/copy-code";
+import { ContentAdvice, ContentFaq, ContentSectionBody } from "@/components/platform/content-blocks";
 import { generalCodes } from "@/data/general-codes";
 import { diagnosticMakes, makeCodePath, makeCodes, makeCodesFor, makeCodesPath } from "@/data/make-codes";
 import { vehicleGuides, vehiclePath } from "@/data/vehicle-guides";
@@ -38,6 +39,14 @@ export default async function Page({ params }: Props) {
   const path = makeCodePath(item);
   const general = generalCodes.find(entry => entry.code === item.code);
   const vehicles = vehicleGuides.filter(vehicle => vehicle.make === item.make && vehicle.codeNotes.some(({ code }) => code === item.code));
+  const sections = item.sections?.map((entry, index) => ({ ...entry, anchor: `section-${index}` })) ?? [];
+  const related = new Map([
+    [makeCodesPath(item.make), `Все коды ${name}`],
+    ...vehicles.map(vehicle => [vehiclePath(vehicle), `Диагностика ${name} ${vehicle.model}`] as const),
+    ...(general ? [[general.href, `Общая расшифровка ${item.code}`] as const] : []),
+    ...(item.related ?? []).map(({ href, label }) => [href, label] as const),
+    ["/guides/read-codes/", "Как сохранить коды и стоп-кадр"],
+  ]);
   const crumbs = [
     { label: "Главная", href: "/" },
     { label: "Каталог марок", href: "/brands/" },
@@ -67,20 +76,26 @@ export default async function Page({ params }: Props) {
             <h2>Для каких автомобилей</h2>
             <p>{item.applicability}</p>
           </section>
+          {item.advice && <ContentAdvice advice={item.advice} />}
           <section className="work-panel work-block" id="symptoms">
             <h2>Симптомы и сопутствующие коды</h2>
             <ul>{item.symptoms.map(symptom => <li key={symptom}>{symptom}</li>)}</ul>
           </section>
           <section className="work-panel work-block" id="checks">
-            <h2>Что проверять и в каком порядке</h2>
+            <h2>Пошаговая диагностика</h2>
             <ol>{item.checks.map(check => <li key={check}>{check}</li>)}</ol>
           </section>
           <section className="work-panel work-block" id="decision">
             <h2>Как подтвердить причину</h2>
             <p>{item.decision}</p>
           </section>
+          {sections.map(entry => <section key={entry.anchor} className="work-panel work-block" id={entry.anchor}>
+            <h2>{entry.heading}</h2>
+            <ContentSectionBody entry={entry} />
+          </section>)}
+          <ContentFaq entries={item.faq} />
           <section className="work-panel work-block" id="sources">
-            <h2>Документы производителя</h2>
+            <h2>Источники</h2>
             <div className="related-links">
               {item.sources.map(source => <a key={source.url} href={source.url}>{source.title}<ExternalLink size={16} aria-hidden="true" /></a>)}
             </div>
@@ -91,19 +106,19 @@ export default async function Page({ params }: Props) {
             <h2>В этом материале</h2>
             <div className="related-links">
               <a href="#applicability">Модели и двигатели</a>
+              {item.advice && <><a href="#causes">Основные причины</a><a href="#driving">Можно ли продолжать движение</a></>}
               <a href="#symptoms">Симптомы</a>
               <a href="#checks">Порядок проверок</a>
               <a href="#decision">Подтверждение причины</a>
-              <a href="#sources">Документы производителя</a>
+              {sections.map(entry => <a key={entry.anchor} href={`#${entry.anchor}`}>{entry.heading}</a>)}
+              {!!item.faq?.length && <a href="#faq">Частые вопросы</a>}
+              <a href="#sources">Источники</a>
             </div>
           </section>
           <section className="work-panel work-block">
             <h2>Связанные материалы</h2>
             <div className="related-links">
-              <Link href={makeCodesPath(item.make)}>Все коды {name}<ArrowRight size={16} aria-hidden="true" /></Link>
-              {vehicles.map(vehicle => <Link href={vehiclePath(vehicle)} key={vehicle.slug}>Диагностика {name} {vehicle.model}<ArrowRight size={16} aria-hidden="true" /></Link>)}
-              {general && <Link href={general.href}>Общая расшифровка {item.code}<ArrowRight size={16} aria-hidden="true" /></Link>}
-              <Link href="/guides/read-codes/">Как сохранить коды и стоп-кадр<ArrowRight size={16} aria-hidden="true" /></Link>
+              {[...related].map(([href, label]) => <Link key={href} href={href}>{label}<ArrowRight size={16} aria-hidden="true" /></Link>)}
             </div>
           </section>
         </aside>

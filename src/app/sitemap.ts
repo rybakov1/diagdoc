@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { codes, symptoms, indicators, guides } from "../data/content";
 import { psaCatalogPath, psaCodes } from "../data/psa-codes";
+import { psaCodeGuides } from "../data/psa-code-guides";
 import { jacS5Articles, jacS5Path, jacS5UpdatedAt } from "../data/jac-s5";
 import { generalCodeAliases, generalCodePath } from "../data/general-codes";
 import { makeCodePath, makeCodes, makeCodesPath } from "../data/make-codes";
@@ -30,7 +31,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...makeCodes.map(item => ({ url: absoluteUrl(makeCodePath(item)), ...(item.updatedAt ? { lastModified: item.updatedAt } : {}) })),
     ...vehicleGuides.map(vehicle => ({ url: absoluteUrl(vehiclePath(vehicle)), lastModified: vehicle.updatedAt })),
     { url: absoluteUrl(psaCatalogPath) },
-    ...psaCodes.map(item => ({ url: absoluteUrl(`${psaCatalogPath}${item.code.toLowerCase()}/`) })),
+    ...psaCodes.map(item => ({
+      url: absoluteUrl(`${psaCatalogPath}${item.code.toLowerCase()}/`),
+      lastModified: psaCodeGuides[item.code]?.updatedAt,
+    })),
     ...platformAlgorithms.filter(item => item.status === "published").map(item => ({ url: absoluteUrl(`/algorithms/${item.id}/`), lastModified: item.updatedAt })),
     ...platformChecks.map(item => ({ url: absoluteUrl(`/checks/${item.id}/`) })),
     ...platformArticles.map(item => ({ url: absoluteUrl(`/knowledge/${item.id}/`) })),
